@@ -1,0 +1,43 @@
+# Planned stories of epic-foundation-member-registry; table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A secretary adds a member"
+description = "A secretary signs in on the app, adds a member with the registration form's fields, and the numbered member appears in the list with a complete detail page."
+verify = "A secretary signs in from a laptop and a phone, adds one member, and the member shows in the list with a CYO number while the detail page shows every stored field, including guardian and medical."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-05", "E01-REQ-08", "E01-REQ-11", "E01-REQ-12", "E01-REQ-14", "E01-REQ-16", "E01-REQ-17", "E01-REQ-19"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-3", "INV-5"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "A secretary finds and fixes a member"
+description = "A secretary searches by name or phone, filters by section or activity, edits a member, and soft-deletes or restores a record with its number kept."
+verify = "A secretary finds a member by phone, filters to one section, edits a field and sees it saved, then deletes a member and restores it with the same number."
+covers = ["E01-REQ-04", "E01-REQ-06", "E01-REQ-07", "E01-REQ-09", "E01-REQ-10", "E01-REQ-15"]
+okrs = ["OKR-1"]
+invariants = ["INV-3", "INV-5"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The roster, exported and live"
+description = "The full member list exports to PDF with contacts, and the app is live at its hosted address for both secretaries. A person provisions the hosting first (provider and budget open, OQ-3)."
+verify = "On the deployed address a secretary signs in from a phone, exports the full list to a PDF with contacts, and 5 real lookups by name or phone each finish under 10s."
+covers = ["E01-REQ-13", "E01-REQ-18"]
+okrs = ["OKR-1", "OKR-2"]
+invariants = ["INV-1", "INV-3"]
+after = [1, 2]
+hitl = true
+risk = "medium"
+refine = true

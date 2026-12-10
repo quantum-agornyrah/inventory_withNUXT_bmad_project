@@ -1,0 +1,27 @@
+# Agreed epics of initiative-cyo-membership. Table order is build order. `id` is permanent, never reused.
+
+[[epic]]
+id = 1
+slug = "epic-foundation-member-registry"
+title = "Foundation & member registry"
+description = "The hosted app is live: a secretary finds any member by name or phone in under a minute from a phone, adds and edits members, and exports the full member list with contacts to PDF. The registry, secretary login, and numbering it delivers are what paper-form digitization and online registration build on."
+covers = ["CAP-1", "CAP-2"]
+okrs = ["OKR-1", "OKR-2"]
+
+[[epic]]
+id = 2
+slug = "epic-paper-form-digitization"
+title = "Paper form digitization"
+description = "A photographed paper form becomes a confirmed, searchable member record with the scan attached, in under 5 minutes of secretary time, on top of E01's registry, login, and numbering."
+covers = ["CAP-3"]
+okrs = ["OKR-1", "OKR-2"]
+after = [{ epic = 1, needs = "the member registry, secretary login, and numbering" }]
+
+[[epic]]
+id = 3
+slug = "epic-online-registration-approval"
+title = "Online registration & approval"
+description = "An online submission lands in a pending list and becomes an approved, numbered member in under 5 minutes of secretary time, on top of E01's registry, login, and numbering."
+covers = ["CAP-4"]
+okrs = ["OKR-1", "OKR-2"]
+after = [{ epic = 1, needs = "the member registry, secretary login, and numbering" }]
