@@ -17,8 +17,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const sql = db()
+  // S2: deleted members are served too (with deleted: true) so the detail
+  // page can open them for the Restore action; a 404 still means "no such member".
   const rows = await sql.unsafe<Record<string, unknown>[]>(
-    'SELECT * FROM members WHERE id = $1 AND deleted_at IS NULL',
+    'SELECT * FROM members WHERE id = $1',
     [id]
   )
   if (rows.length === 0) {
@@ -38,6 +40,7 @@ export default defineEventHandler(async (event) => {
   const number = m.number as number
   return {
     ...m,
+    deleted: m.deleted_at !== null && m.deleted_at !== undefined,
     displayNumber: formatMembershipNumber(number),
     missingContact: !(m.member_phone as string) && !(m.guardian_phone as string),
     activities: actRows.map((a) =>

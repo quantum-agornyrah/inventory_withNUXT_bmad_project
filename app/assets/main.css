@@ -419,6 +419,101 @@ dl.field-pairs dd {
   padding: 3px 12px;
 }
 
+/* ---------- List toolbar (S2: search + filters) ---------- */
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.toolbar .field {
+  min-width: 0;
+}
+
+.toolbar select,
+.toolbar input[type='search'] {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.toolbar select:focus,
+.toolbar input[type='search']:focus {
+  outline: 2px solid var(--cyo-green-mid);
+  outline-offset: 0;
+  border-color: var(--cyo-green-mid);
+}
+
+.toolbar-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-plain {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-plain:hover {
+  border-color: var(--cyo-green-mid);
+}
+
+.btn-danger {
+  background: var(--error);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: #8f1d17;
+}
+
+.badge {
+  grid-column: 1 / -1;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 2px 8px;
+  width: fit-content;
+}
+
+.badge-deleted {
+  color: var(--error);
+  background: #fdecea;
+  border: 1px solid #f5c6c3;
+}
+
+.banner {
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.banner-deleted {
+  color: var(--error);
+  background: #fdecea;
+  border: 1px solid #f5c6c3;
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* ---------- Login ---------- */
 
 .login-wrap {
@@ -477,6 +572,10 @@ dl.field-pairs dd {
   .field-grid,
   .check-grid,
   dl.field-pairs {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
     grid-template-columns: 1fr;
   }
 
