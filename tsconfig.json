@@ -1,0 +1,11 @@
+{
+  // https://nuxt.com/docs/guide/concepts/typescript
+  "extends": "./.nuxt/tsconfig.json",
+  "compilerOptions": {
+    // The generated app tsconfig sets "types": [], which suppresses @types
+    // auto-inclusion for the whole project (it also typechecks server/).
+    // Node globals (process, Buffer, node:crypto) are needed by the Nitro
+    // server code, so re-enable the node types here.
+    "types": ["node"]
+  }
+}

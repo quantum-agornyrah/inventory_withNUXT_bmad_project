@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const formRef = ref<{ setServerErrors(f: Record<string, string>): void; releaseBusy(): void } | null>(null)
+const error = ref('')
+
+async function onSubmit(payload: Record<string, unknown>) {
+  error.value = ''
+  try {
+    const res = await $fetch<{ ok: boolean; id: number; displayNumber: string }>('/api/members', {
+      method: 'POST',
+      body: payload
+    })
+    // E01-REQ-02: save lands the secretary on the numbered detail page.
+    await navigateTo(`/members/${res.id}`)
+  } catch (e: unknown) {
+    formRef.value?.releaseBusy()
+    const err = e as { data?: { errors?: Record<string, string> } }
+    if (err?.data?.errors && Object.keys(err.data.errors).length > 0) {
+      formRef.value?.setServerErrors(err.data.errors)
+      error.value = 'The form has errors — nothing was saved.'
+    } else {
+      error.value = 'Could not save the member. Please try again.'
+    }
+  }
+}
+</script>
+
+<template>
+  <div>
+    <header class="app-header">
+      <div class="header-inner">
+        <div>
+          <h1>CYO Registration Form</h1>
+          <p class="subtitle">St. John the Baptist Parish — Catholic Youth Organization, Akwaley, Kasoa</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="list-head">
+        <h2>New member</h2>
+      </div>
+
+      <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+
+      <MemberForm ref="formRef" @submit="onSubmit" />
+    </main>
+  </div>
+</template>

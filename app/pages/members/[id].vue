@@ -1,0 +1,180 @@
+<script setup lang="ts">
+interface MemberDetail {
+  id: number
+  number: number
+  displayNumber: string
+  missingContact: boolean
+  full_name: string
+  preferred_name: string | null
+  dob: string | null
+  age: number | null
+  gender: string | null
+  section: string
+  class_school: string | null
+  member_phone: string | null
+  home_address: string | null
+  ghana_post_address: string | null
+  guardian_name: string | null
+  guardian_relationship: string | null
+  guardian_phone: string | null
+  guardian_alt_phone: string | null
+  guardian_email: string | null
+  baptized: boolean | null
+  parish_of_baptism: string | null
+  first_holy_communion: boolean | null
+  confirmation: boolean | null
+  emergency_name: string | null
+  emergency_relationship: string | null
+  emergency_phone: string | null
+  medical_conditions: string | null
+  allergies: string | null
+  special_talent: string | null
+  photo_consent: string | null
+  declared_by: string
+  declaration_date: string | null
+  created_at: string
+  activities: Array<{ name: string; otherText: string | null }>
+}
+
+const route = useRoute()
+const { data: m, error } = await useFetch<MemberDetail>(`/api/members/${route.params.id}`)
+
+const orDash = (v: string | number | null | undefined): string =>
+  v === null || v === undefined || v === '' ? '—' : String(v)
+const yesNo = (v: boolean | null | undefined): string =>
+  v === true ? 'Yes' : v === false ? 'No' : '—'
+const consentText = (v: string | null): string =>
+  v === 'agree' ? 'Agrees' : v === 'disagree' ? 'Does not agree' : '—'
+// DATE / TIMESTAMPS arrive as ISO strings (postgres.js Dates JSON-serialize to ISO) — derive the display text.
+const fmtDate = (v: string | null | undefined): string => (v ? String(v).slice(0, 10) : '')
+const fmtDateTime = (v: string | null | undefined): string =>
+  v ? `${String(v).slice(0, 10)} ${String(v).slice(11, 16)}` : ''
+</script>
+
+<template>
+  <div>
+    <header class="app-header">
+      <div class="header-inner">
+        <div>
+          <h1>Member</h1>
+          <p class="subtitle">St. John the Baptist Parish — Catholic Youth Organization, Akwaley, Kasoa</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <p v-if="!m" class="empty">
+        {{ error && error.statusCode !== 404 ? 'Could not load this member.' : 'Member not found.' }}
+      </p>
+
+      <template v-else>
+        <div class="list-head">
+          <div class="detail-head">
+            <h2>{{ m.full_name }}</h2>
+            <span class="detail-number">{{ m.displayNumber }}</span>
+            <span v-if="m.missingContact" class="detail-flag">No usable contact</span>
+          </div>
+          <NuxtLink class="btn btn-primary" to="/">Back to list</NuxtLink>
+        </div>
+
+        <!-- A. Member's Information -->
+        <section class="card">
+          <h3 class="section-title">A. Member's Information</h3>
+          <dl class="field-pairs">
+            <div><dt>Full name</dt><dd>{{ orDash(m.full_name) }}</dd></div>
+            <div><dt>Christian / preferred name</dt><dd>{{ orDash(m.preferred_name) }}</dd></div>
+            <div><dt>Date of birth</dt><dd>{{ orDash(fmtDate(m.dob)) }}</dd></div>
+            <div><dt>Age</dt><dd>{{ orDash(m.age) }}</dd></div>
+            <div><dt>Gender</dt><dd>{{ orDash(m.gender) }}</dd></div>
+            <div><dt>Section</dt><dd>{{ orDash(m.section) }}</dd></div>
+            <div><dt>Class / school (or occupation)</dt><dd>{{ orDash(m.class_school) }}</dd></div>
+            <div><dt>Member's phone (18+)</dt><dd>{{ orDash(m.member_phone) }}</dd></div>
+            <div><dt>Home address</dt><dd>{{ orDash(m.home_address) }}</dd></div>
+            <div><dt>GhanaPost digital address</dt><dd>{{ orDash(m.ghana_post_address) }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- B. Parent / Guardian Information -->
+        <section class="card">
+          <h3 class="section-title">B. Parent / Guardian Information</h3>
+          <dl class="field-pairs">
+            <div><dt>Name of parent / guardian</dt><dd>{{ orDash(m.guardian_name) }}</dd></div>
+            <div><dt>Relationship to member</dt><dd>{{ orDash(m.guardian_relationship) }}</dd></div>
+            <div><dt>Phone number</dt><dd>{{ orDash(m.guardian_phone) }}</dd></div>
+            <div><dt>Alternative phone</dt><dd>{{ orDash(m.guardian_alt_phone) }}</dd></div>
+            <div><dt>Email</dt><dd>{{ orDash(m.guardian_email) }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- C. Religious Information -->
+        <section class="card">
+          <h3 class="section-title">C. Religious Information</h3>
+          <dl class="field-pairs">
+            <div><dt>Baptized</dt><dd>{{ yesNo(m.baptized) }}</dd></div>
+            <div><dt>Parish of baptism</dt><dd>{{ orDash(m.parish_of_baptism) }}</dd></div>
+            <div><dt>First Holy Communion</dt><dd>{{ yesNo(m.first_holy_communion) }}</dd></div>
+            <div><dt>Confirmation</dt><dd>{{ yesNo(m.confirmation) }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- D. Emergency Contact -->
+        <section class="card">
+          <h3 class="section-title">D. Emergency Contact</h3>
+          <dl class="field-pairs">
+            <div><dt>Name</dt><dd>{{ orDash(m.emergency_name) }}</dd></div>
+            <div><dt>Relationship</dt><dd>{{ orDash(m.emergency_relationship) }}</dd></div>
+            <div><dt>Phone number</dt><dd>{{ orDash(m.emergency_phone) }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- E. Medical Information -->
+        <section class="card">
+          <h3 class="section-title">E. Medical Information</h3>
+          <dl class="field-pairs">
+            <div><dt>Medical condition(s)</dt><dd>{{ orDash(m.medical_conditions) }}</dd></div>
+            <div><dt>Allergies (if any)</dt><dd>{{ orDash(m.allergies) }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- F. Activities of Interest -->
+        <section class="card">
+          <h3 class="section-title">F. Activities of Interest</h3>
+          <div class="chips">
+            <span v-for="a in m.activities" :key="a.name" class="chip">
+              {{ a.name }}<template v-if="a.otherText"> — {{ a.otherText }}</template>
+            </span>
+            <span v-if="m.activities.length === 0" class="hint">None ticked</span>
+          </div>
+          <dl class="field-pairs" style="margin-top: 12px">
+            <div><dt>Special talent or skill</dt><dd>{{ orDash(m.special_talent) }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- G. Photo Consent -->
+        <section class="card">
+          <h3 class="section-title">G. Photo Consent</h3>
+          <p>{{ consentText(m.photo_consent) }} — photographs at CYO events may be used on parish notice
+          boards and social media.</p>
+        </section>
+
+        <!-- H. Declaration -->
+        <section class="card">
+          <h3 class="section-title">H. Declaration</h3>
+          <p class="declaration-text">
+            I, the undersigned parent/guardian (or member, if 18 and above), give permission for the member
+            to take part in the activities of the Catholic Youth Organization (CYO). I agree to support the
+            rules and regulations of the organization and the guidance of the parish priest and CYO officers.
+          </p>
+          <dl class="field-pairs">
+            <div><dt>Signature</dt><dd>{{ orDash(m.declared_by) }}</dd></div>
+            <div><dt>Date</dt><dd>{{ orDash(fmtDate(m.declaration_date)) }}</dd></div>
+          </dl>
+        </section>
+
+        <p class="form-note">
+          Form No. {{ m.displayNumber }} · Date of registration {{ orDash(fmtDateTime(m.created_at)) }}
+        </p>
+      </template>
+    </main>
+  </div>
+</template>

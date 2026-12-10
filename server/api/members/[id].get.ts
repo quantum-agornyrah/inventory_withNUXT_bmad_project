@@ -1,0 +1,47 @@
+import { db } from '../../utils/db'
+import { requireAuth } from '../../utils/auth'
+import { formatMembershipNumber } from '../../utils/numbers'
+
+/**
+ * E01-REQ-08 — one saved member: every stored field (A–H) including guardian,
+ * medical, activities (with the "Other" free text), photo consent and the
+ * declaration, plus the derived missing-contact flag. Gated (INV-5).
+ */
+export default defineEventHandler(async (event) => {
+  await requireAuth(event)
+
+  const rawId = getRouterParam(event, 'id')
+  const id = Number(rawId)
+  if (!Number.isInteger(id) || id <= 0) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid member id', fatal: true })
+  }
+
+  const sql = db()
+  const rows = await sql.unsafe<Record<string, unknown>[]>(
+    'SELECT * FROM members WHERE id = $1 AND deleted_at IS NULL',
+    [id]
+  )
+  if (rows.length === 0) {
+    throw createError({ statusCode: 404, statusMessage: 'Member not found', fatal: true })
+  }
+  const m = rows[0]
+
+  const actRows = await sql.unsafe<{ name: string; other_text: string | null }[]>(
+    `SELECT a.name, ma.other_text
+     FROM member_activities ma
+     JOIN activities a ON a.id = ma.activity_id
+     WHERE ma.member_id = $1
+     ORDER BY a.id`,
+    [id]
+  )
+
+  const number = m.number as number
+  return {
+    ...m,
+    displayNumber: formatMembershipNumber(number),
+    missingContact: !(m.member_phone as string) && !(m.guardian_phone as string),
+    activities: actRows.map((a) =>
+      a.other_text ? { name: a.name, otherText: a.other_text } : { name: a.name, otherText: null }
+    )
+  }
+})
