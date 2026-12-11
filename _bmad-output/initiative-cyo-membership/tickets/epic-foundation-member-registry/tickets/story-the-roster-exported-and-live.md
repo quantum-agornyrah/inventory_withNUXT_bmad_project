@@ -47,5 +47,5 @@ Verify: On the deployed address a secretary signs in from a phone, exports the f
 
 ## Notes
 
-- Open question: OQ-3 hosting provider and budget — owner: user, with Winston — needed before the deployment in this story.
+- Decision: 2026-12-11 OQ-3 resolved (user, with Winston) — deploy to **Vercel Hobby + Neon Free Postgres**, both $0/mo. Binding conditions for this story's deployment: (1) a nightly `pg_dump` backup job shipped off-platform is **required** (Neon Free has no automatic backups); (2) Nitro `vercel` preset, connect via Neon's pooled connection string; (3) HTTPS from Vercel — set the session cookie `secure` flag here (deferred from S1/S2 review); (4) no analytics on member data (PRD); (5) wipe the six demo members and reset `number_series` before real records land. Upgrade path if free tiers bite: paid Neon, or move to Render/Fly.
 - Assumption: both secretary accounts are provisioned at hosting setup from credentials the user provides; the host is configured with basic security and no analytics on member data (PRD risk line).
