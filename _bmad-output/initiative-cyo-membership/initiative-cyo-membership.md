@@ -97,6 +97,5 @@ Counter-metrics:
 - Decision: 2026-12-11 (user) text extraction for handwritten forms deferred to version 2 (E02 story 2.2 dropped; arch-epic AD-4 triple gate: manual-entry bottleneck + ≥ 100 forms/year + parish consent for process-only cloud OCR). KR-1.2 ships v1 at Passable; the Good band and OQ-2 settle with the v2 module.
 - Open question: OQ-3 hosting provider and budget — owner: user, with Winston — needed before E01 deployment.
 - Decision: 2026-12-10 member record deletion is a soft delete with restore: a secretary can bring a deleted member back, and the membership number is kept (OQ-4, user confirmed).
-- Open question: OQ-5 rejection of an online submission: notify the applicant? keep the data? — owner: user — needed at E03.
-- Open question: OQ-6 whether membership drives repeat on a schedule (currently assumed at least annually) — owner: user — nice to have before E03.
+- Decision: 2026-12-11 (user) OQ-5 settled — a rejected online submission is marked rejected and kept, secretaries-only, approvable later; no applicant notification in v1 (E03 epic Notes carry the detail). OQ-6 settled — membership drives repeat at least annually.
 - Open question: OQ-7 filtered-subset or DOCX export (rosters for events, editable lists) — owner: user — v2 consideration.
