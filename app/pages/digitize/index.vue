@@ -12,7 +12,8 @@ interface DigitizeStats {
 
 const { data: stats } = await useFetch<DigitizeStats>('/api/digitizations')
 
-const fileInput = ref<HTMLInputElement | null>(null)
+const cameraInput = ref<HTMLInputElement | null>(null)
+const galleryInput = ref<HTMLInputElement | null>(null)
 const busy = ref(false)
 const error = ref('')
 
@@ -21,8 +22,15 @@ const MAX_SIDE = 2000
 const JPEG_QUALITY = 0.8
 const MAX_SCAN_BYTES = 4 * 1024 * 1024
 
-function chooseFile() {
-  fileInput.value?.click()
+/** Open the camera directly (`capture`) — accepted only as `image/*` so mobile
+ * browsers do not hide the camera the way a MIME list does. */
+function takePhoto() {
+  cameraInput.value?.click()
+}
+
+/** Open the gallery / file picker. */
+function chooseFromGallery() {
+  galleryInput.value?.click()
 }
 
 async function onFilePicked(ev: Event) {
@@ -130,14 +138,25 @@ const fmtDateTime = (v: string): string => `${String(v).slice(0, 10)} ${String(v
           you review it and press <strong>Confirm digitization</strong>.
         </p>
         <div class="form-actions" style="margin-top: 0">
-          <button class="btn btn-primary" type="button" :disabled="busy" @click="chooseFile">
-            {{ busy ? 'Uploading…' : 'Choose photo' }}
+          <button class="btn btn-primary" type="button" :disabled="busy" @click="takePhoto">
+            {{ busy ? 'Uploading…' : '📷 Take photo' }}
+          </button>
+          <button class="btn" type="button" :disabled="busy" @click="chooseFromGallery">
+            Choose from gallery
           </button>
         </div>
         <input
-          ref="fileInput"
+          ref="cameraInput"
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
+          capture="environment"
+          style="display: none"
+          @change="onFilePicked"
+        />
+        <input
+          ref="galleryInput"
+          type="file"
+          accept="image/*"
           style="display: none"
           @change="onFilePicked"
         />
