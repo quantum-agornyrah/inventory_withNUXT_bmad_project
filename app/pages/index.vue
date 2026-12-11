@@ -124,6 +124,9 @@ async function signOut() {
         <div class="toolbar-actions">
           <button class="btn btn-primary" type="submit">Search</button>
           <button v-if="hasFilters" class="btn btn-plain" type="button" @click="clearFilters">Clear</button>
+          <!-- E01-REQ-13 — full active roster as PDF; a plain download link so
+               the browser handles the attachment (auth gate is on the API). -->
+          <a class="btn btn-plain" href="/api/members/export" download>Export PDF</a>
         </div>
       </form>
 

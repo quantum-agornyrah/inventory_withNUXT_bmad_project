@@ -1,0 +1,53 @@
+# Nightly off-platform backup of the production database (OQ-3 mitigation).
+# `pg_dump` runs in a postgres 17 client container; the dump ships as a
+# GitHub Actions artifact with 90-day rolling retention (frozen decision).
+# A failed scheduled run emails the repo owner — the workflow doubles as the
+# backup alarm. See docs/DEPLOYMENT.md for the restore procedure.
+#
+# Required repository secret:
+#   NEON_DATABASE_URL — the Neon DIRECT (not pooled) connection string,
+#   set under Settings → Secrets and variables → Actions.
+name: Nightly database backup
+
+on:
+  schedule:
+    # 02:30 UTC, every day
+    - cron: '30 2 * * *'
+  # Manual trigger for drills and the first verification run.
+  workflow_dispatch:
+
+# One backup at a time; a slow run must not overlap the next night's.
+concurrency:
+  group: nightly-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: pg_dump → artifact
+    runs-on: ubuntu-latest
+    container:
+      # Matches the Neon Postgres 17 major version; pg_dump ships in the image.
+      # JS actions are supported in alpine containers on x64 runners (the
+      # GitHub-hosted default).
+      image: postgres:17-alpine
+    steps:
+      - name: Dump database
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          if [ -z "$NEON_DATABASE_URL" ]; then
+            echo "::error::Repository secret NEON_DATABASE_URL is not set." >&2
+            exit 1
+          fi
+          # Custom format: compressed, and pg_restore-friendly (see runbook).
+          pg_dump "$NEON_DATABASE_URL" --no-owner --format=custom \
+            --file="cyo-membership-backup.dump"
+          ls -l cyo-membership-backup.dump
+
+      - name: Upload artifact (90-day rolling retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyo-membership-backup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: cyo-membership-backup.dump
+          retention-days: 90
+          if-no-files-found: error

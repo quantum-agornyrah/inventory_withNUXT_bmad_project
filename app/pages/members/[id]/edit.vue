@@ -38,7 +38,10 @@ interface MemberDetail {
 }
 
 const route = useRoute()
-const id = String(route.params.id)
+// number (not String): matches how members/[id]/index.vue calls the API, and
+// keeps Nitro's typed $fetch from narrowing this route's method to GET only
+// (the PATCH/DELETE handlers are siblings the typed routes do not register).
+const id = Number(route.params.id)
 const { data: m, error: fetchError } = await useFetch<MemberDetail>(`/api/members/${id}`)
 
 // Map the stored record to the form's string shape (E01-REQ-04 pre-fill):

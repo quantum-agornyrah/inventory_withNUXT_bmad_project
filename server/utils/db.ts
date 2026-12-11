@@ -16,7 +16,11 @@ export function db(): ReturnType<typeof postgres> {
         fatal: true
       })
     }
-    _sql = postgres(url, { max: 10 })
+    // Neon's pooled connection string goes through PgBouncer in transaction
+    // mode, which rejects prepared statements — hence prepare: false (set
+    // unconditionally: one code path for local + production). Small pool fits
+    // both the Neon free tier and local Postgres.
+    _sql = postgres(url, { max: 3, prepare: false })
   }
   return _sql
 }

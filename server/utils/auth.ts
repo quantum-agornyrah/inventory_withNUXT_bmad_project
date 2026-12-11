@@ -1,4 +1,4 @@
-import { createError, deleteCookie, getCookie, setCookie, type H3Event } from 'h3'
+import { createError, deleteCookie, getRequestHeader, getCookie, setCookie, type H3Event } from 'h3'
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { db } from './db'
 
@@ -48,6 +48,17 @@ interface SessionPayload {
   exp: number
 }
 
+/**
+ * HTTPS is derived from `x-forwarded-proto`, which the platform proxy (Vercel)
+ * sets on TLS requests; localhost dev never sends it, so plain-HTTP dev keeps
+ * working without an env flag. The header is only present — and only trusted —
+ * behind the platform proxy.
+ */
+function isHttps(event: H3Event): boolean {
+  const proto = getRequestHeader(event, 'x-forwarded-proto') ?? ''
+  return (proto.split(',')[0] ?? '').trim().toLowerCase() === 'https'
+}
+
 export function createSessionCookie(event: H3Event, secretaryId: number): void {
   const payload: SessionPayload = { id: secretaryId, exp: Date.now() + SESSION_MAX_AGE * 1000 }
   const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url')
@@ -55,7 +66,8 @@ export function createSessionCookie(event: H3Event, secretaryId: number): void {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
-    maxAge: SESSION_MAX_AGE
+    maxAge: SESSION_MAX_AGE,
+    secure: isHttps(event)
   })
 }
 
