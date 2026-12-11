@@ -26,10 +26,11 @@ jobs:
     name: pg_dump → artifact
     runs-on: ubuntu-latest
     container:
-      # Matches the Neon Postgres 17 major version; pg_dump ships in the image.
+      # Matches the Neon Postgres 18 major version (pg_dump refuses to dump a
+      # newer server: run #2 failed with client 17.12 vs server 18.7).
       # JS actions are supported in alpine containers on x64 runners (the
       # GitHub-hosted default).
-      image: postgres:17-alpine
+      image: postgres:18-alpine
     steps:
       - name: Dump database
         env:
