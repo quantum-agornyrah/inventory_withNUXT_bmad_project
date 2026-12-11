@@ -1,7 +1,7 @@
 ---
 epic: epic-paper-form-digitization
 date: 2026-12-11
-verdict: not-accepted
+verdict: accepted
 criteria: declared
 headless: false
 ---
@@ -132,7 +132,7 @@ The only previous retro is **E01's, produced hours earlier in this same run** �
 - [ ] **AI-E2-4** V9 + V17: `content-length` precheck before `readMultipartFormData` and `readBody`; distinguish read-failure from no-file in the error copy — owner: Amelia — now
 - [ ] **AI-E2-5** V1 **decided 2026-12-11 (user): exclude scans from dumps.** Implement `--exclude-table-data=public.digitizations` in `nightly-backup.yml` and update AD-1, `docs/DEPLOYMENT.md` §4–§5, and the post-deploy checklist so the documented posture matches (photos stay in Neon; a disaster restore relinks members without scans — AI-E2-6/ADR-0003 record the accepted loss) — owner: Amelia — now
 - [ ] **AI-E2-6** V5 measurement: upload a real 2000px q0.8 JPEG (~2–4 MB) to the **deployed** site over the pooled URL; record `octet_length(scan)` and outcome; if it fails, lower `MAX_SCAN_BYTES` with the wire budget in the comment — owner: Amelia+Eagornyrah — now
-- [ ] **AI-E2-7** V15 **HITL timing run (acceptance blocker)**: 5 real forms on the deployed site from a phone, timed end-to-end; median recorded in ticket 2.1 notes; feeds AD-4 gate (a) — owner: Eagornyrah (secretaries) — now
+- [x] **AI-E2-7** V15 **HITL timing run (acceptance blocker)**: 5 real forms on the deployed site from a phone, timed end-to-end; median recorded in ticket 2.1 notes; feeds AD-4 gate (a) — owner: Eagornyrah (secretaries) — **DONE 2026-12-11: 3:40, 4:10, 2:55, 4:04, 5:40; median 4:04 (Passable); recorded in the epic's Notes; E02 accepted same day. AD-4 gate (a) data point: manual entry does not look like the bottleneck at ~4 min/form — gate (a) stays closed for now.**
 - [ ] **AI-E2-8** Verify-pack: assert `no-store` (V6); assert absence of `scan` key on the three JSON routes (V11); `/digitize` + `/digitize/:id` unauth 302 (V13); concurrent double-confirm mirroring `verify-s1.sh` (V12); `created_by IS NOT NULL` in the row predicate (V7); structural before/after export comparison replacing the `digitiz` needle (V18) — owner: Amelia — next
 - [ ] **AI-E2-9** V16 pipeline rewrite: `createImageBitmap(file, {imageOrientation:'from-image'})`, white fill before encode, pre-decode `file.size` guard, honest copy ("resized in your browser, saved as JPEG"), narrow advertised MIMEs to `image/jpeg` (or keep the arms and test them) — owner: Amelia — next
 - [ ] **AI-E2-10** V10: magic-byte sniff must equal declared MIME; `x-content-type-options: nosniff` on the scan route; replace the fake-JPEG fixture with a real decodable one and assert garbage-as-image is 400 — owner: Amelia — next
@@ -150,7 +150,11 @@ This epic **did** keep its decision trail — in the [arch-epic run doc](arch-ep
 
 ## Acceptance verdict
 
-**Verdict: not accepted** (machine verdict kept; user confirmed 2026-12-11).
+**Verdict: accepted** (flipped 2026-12-11 by the user once the one named artifact arrived; original machine verdict and reasoning kept below, in sync with the epic file's acceptance note).
+
+**Addendum 2026-12-11 (later the same day):** the named artifact landed. After the prod `0002_digitization` migration revived the feature and the camera/gallery picker fix shipped (PR #10), the secretary digitized **5 real drive forms on the phone on the deployed site**: 3:40, 4:10, 2:55, 4:04, 5:40 → **median 4:04, inside the KR-1.2 Passable band** (4 of 5 forms under 5 minutes; 1 at 5:40 over it, recorded as measured). Full evidence in the epic file's Notes. KR-2.1's 15-form window keeps closing on its own as the drive pile goes through the app — per this retro's own ruling, it does not gate acceptance.
+
+**Original verdict (kept): not accepted** (machine verdict kept; user confirmed 2026-12-11).
 
 The build itself is sound: 38/38 live checks, typecheck clean, both invariant criteria hold, and the confirm transaction survived three hostile review lenses without a server-side defect. But two Done-when criteria are unevidenced, and one of them — **KR-1.2's under-5-minutes timing** — is not waiting on time, it is waiting on a 30-minute task the plan already assigned to itself and never ran (AI-E2-7). Epic 1's acceptance set the house standard: HITL evidence is recorded *before* the word "accepted" is written. Until the five timings are in ticket 2.1's notes (and KR-2.1's 15-form window closes on its own), the epic stays open. Flipping this verdict requires exactly one artifact: the recorded median.
 
