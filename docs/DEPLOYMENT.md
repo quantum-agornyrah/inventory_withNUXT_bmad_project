@@ -1,0 +1,144 @@
+# Deployment runbook — CYO Membership (Vercel + Neon, per the OQ-3 decision)
+
+The site runs on **Vercel Hobby** with a **Neon Free** Postgres database, and a
+nightly `pg_dump` backup ships off-platform through GitHub Actions. Both hosts
+are free at this scale. Nothing here needs paid tiers.
+
+## Environment contract
+
+The **deployed app reads exactly two variables** — `DATABASE_URL` and
+`SESSION_SECRET` — and those are the only ones Vercel needs. The two
+`SECRETARY_*` pairs are **laptop-only, seed-time-only**: `scripts/seed.mjs`
+reads them to write the secretary accounts into Postgres; the running app
+never reads them. The same names live together in the local `.env`
+(untracked); production values are pasted only into the Neon/Vercel
+dashboards and the local `.env` — never commit or paste them anywhere else.
+
+| Variable | Where it's needed | What it is |
+| --- | --- | --- |
+| `DATABASE_URL` | Vercel + laptop | Neon **pooled** connection string (host contains `-pooler`). The app uses this; PgBouncer transaction mode is supported (`prepare: false` in `server/utils/db.ts`). |
+| `SESSION_SECRET` | Vercel + laptop | Long random string HMAC-signing the session cookie. Generate one: `openssl rand -hex 32`. Use a *different* value than local dev. |
+| `SECRETARY_1_NAME` / `SECRETARY_1_PASSWORD` | laptop, at `npm run db:seed` only | First secretary account written into Postgres by the seed script. |
+| `SECRETARY_2_NAME` / `SECRETARY_2_PASSWORD` | laptop, at `npm run db:seed` only | Second secretary account written into Postgres by the seed script. |
+
+Nitro auto-detects the Vercel platform at build time — do **not** pin
+`nitro.preset` in `nuxt.config.ts`; local `npm run build` stays a node-server
+build and Vercel swaps the preset itself.
+
+## 1. Create the Neon database
+
+1. Sign up at [neon.tech](https://neon.tech) (free tier) and create a project
+   (region: whichever is closest, e.g. Frankfurt EU-central).
+2. From **Dashboard → Connection details**, copy both strings:
+   - **Pooled** (host ends in `-pooler.neon.tech`) → this is the app's `DATABASE_URL`.
+   - **Direct** (no `-pooler`) → used from the laptop for migrations and seed
+     only (`scripts/migrate.mjs` / `scripts/seed.mjs` open few, long
+     connections that PgBouncer transaction mode dislikes).
+3. In the **local** `.env`, keep `DATABASE_URL` pointed at local Postgres for
+   development. Do **not** try to override it inline
+   (`DATABASE_URL='<Neon url>' npm run db:migrate`) — `scripts/lib/env.mjs`
+   overlays the project `.env` file on top of the process environment, so an
+   inline value is silently ignored and the migration lands on your local
+   database. For the one-off production setup, run the scripts from a scratch
+   directory that has its own `.env` (the scripts read the `.env` of the
+   **current directory**; the migration SQL path is resolved from the script
+   file, so the working directory is safe):
+
+   ```bash
+   mkdir -p /tmp/cyo-prod-setup && cd /tmp/cyo-prod-setup
+   # create .env here with ONLY these lines:
+   #   DATABASE_URL=<Neon DIRECT url>
+   #   SECRETARY_1_NAME=...   SECRETARY_1_PASSWORD=...
+   #   SECRETARY_2_NAME=...   SECRETARY_2_PASSWORD=...
+   node '<repo>/scripts/migrate.mjs'
+   node '<repo>/scripts/seed.mjs'
+   cd -
+   shred -u /tmp/cyo-prod-setup/.env   # or: rm -P is not portable — plain rm is fine
+   ```
+
+   A fresh Neon database is migrated **empty** — the six laptop demo members
+   never reach production, and both secretaries sign in with the seeded
+   accounts only.
+
+## 2. Deploy on Vercel
+
+1. Push this repository to GitHub and **Import** it in Vercel (framework
+   preset: Nuxt; defaults otherwise fine).
+2. In the project's **Settings → Environment Variables**, add **only the two
+   runtime variables** from the contract above: `DATABASE_URL` = the **pooled**
+   Neon URL (the one marked non-secret/"connection string" in Neon so Vercel
+   injects it unquoted) and `SESSION_SECRET`. The `SECRETARY_*` values do not
+   belong on Vercel — they are laptop-only seed-time inputs.
+3. Pin the build/runtime **Node.js version to 22** under **Settings →
+   General → Build & Development Settings** (matching local development):
+   pdfkit's dependency chain requires Node >= 20.19, and Vercel's default
+   image otherwise decides the version for you.
+4. Deploy. HTTPS is automatic; Vercel sets `x-forwarded-proto`, which the app
+   uses to mark the session cookie `Secure` (localhost dev over plain HTTP
+   keeps working without any flag).
+5. Do **not** enable Vercel Analytics or any third-party monitoring — member
+   data must not touch analytics (PRD risk line).
+6. **Delete any Vercel cron/job** suggestions — backups deliberately run in
+   GitHub Actions, never in Vercel.
+
+## 3. Post-deploy smoke checks
+
+Run these against `https://<your-vercel-domain>` before handing over:
+
+- [ ] Every page redirects to `/login` when signed out; `curl -i https://…/api/members` returns **401** (INV-1).
+- [ ] Both secretaries sign in; the list page, add-member form, search/filters and edit/delete/restore behave exactly as on localhost (S1/S2 parity).
+- [ ] `GET /api/numbers/check` reports `ok: true` — gapless series, and record its `statement` line as the KR-2.2 record.
+- [ ] **Export PDF** downloads a real PDF with the golden header line.
+- [ ] Browser devtools → Application → Cookies: `cyo_session` carries **Secure**.
+- [ ] KR-1.1 timing: from a **phone on mobile data**, perform 5 real lookups
+      (by name, by phone digits, with a section filter, with an activity
+      filter, mixed) and record each time in the story ticket's Notes — the
+      Good band is under 10 s each.
+- [ ] In the repo's **Actions** tab, run **Nightly database backup** once via
+      *Run workflow* and confirm the artifact downloads.
+
+Record the KR-1.1 timings and the KR-2.2 statement line in the story ticket's
+Notes section (they are acceptance evidence, not code).
+
+## 4. Backups (GitHub Actions)
+
+`.github/workflows/nightly-backup.yml` runs `pg_dump` every night at 02:30 UTC
+in a `postgres:17-alpine` container and uploads the custom-format dump as a
+GitHub Actions **artifact with 90-day rolling retention** (frozen decision of
+2026-12-11; Google Drive remains a possible later addition).
+
+Setup:
+
+1. Repo → **Settings → Secrets and variables → Actions** → add
+   `NEON_DATABASE_URL` = the Neon **direct** connection string.
+2. A failed scheduled run emails the repo owner — the workflow doubles as the
+   backup alarm. Check the Actions tab if you get nothing for a week.
+
+## 5. Restore procedure
+
+1. GitHub → Actions → latest **Nightly database backup** run → download the
+   `cyo-membership-backup-*` artifact, unzip it to get
+   `cyo-membership-backup.dump`.
+2. Restore into a **fresh, empty** Neon database (a new project or branch)
+   **from the laptop**, with the Postgres 17 client tools installed locally.
+   Do **not** run `npm run db:migrate` first: the dump carries the schema
+   itself, and its `CREATE TABLE` statements would collide with a migrated
+   database. One command, on the empty database:
+
+   ```bash
+   pg_restore --no-owner --no-privileges --dbname='<Neon DIRECT url>' cyo-membership-backup.dump
+   ```
+
+   `--no-privileges` drops the `GRANT`s to the old role names the dump
+   carries, which would fail against a new Neon project's roles.
+3. Sign in as a secretary and open `/api/numbers/check` — the series and
+   members should match the night of the dump.
+
+## 6. Local development (unchanged)
+
+```bash
+npm install
+npm run db:migrate && npm run db:seed   # local Postgres via .env
+npm run dev                              # http://localhost:3000
+bash scripts/verify-s3.sh                # plus verify-s1.sh / verify-s2.sh
+```
