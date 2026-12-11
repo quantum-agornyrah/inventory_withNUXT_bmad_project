@@ -10,6 +10,7 @@ sources:
 companions:
   - _bmad-output/initiative-cyo-membership/prd-cyo-membership/prd-cyo-membership.md
 refined: true
+status: done
 risk: medium
 ---
 

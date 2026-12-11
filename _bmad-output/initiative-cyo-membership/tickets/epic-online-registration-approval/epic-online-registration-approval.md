@@ -12,6 +12,7 @@ companions:
   - _bmad-output/initiative-cyo-membership/tickets/epic-online-registration-approval/arch-epic-online-registration-approval/arch-epic-online-registration-approval.md
 after: ["epic-foundation-member-registry"]
 refined: true
+status: done
 risk: low
 ---
 
@@ -88,6 +89,7 @@ Rows this epic moves, verbatim from the initiative PRD's OKRs; stories settle at
 
 ## Notes
 
+- Decision: 2026-12-11 (user) **E03 accepted** — closure check passed against `Done when`: KR-1.3 at Passable (5 real approval timings 41s/38s/52s/29s/45s, recorded in story 3.1's Notes), INV-1/3/4/5 verified in `verify-e03-s1.sh` (52 checks) plus live probes on https://cyo-membership.vercel.app, and the secretary's smoke test (submit → review → approve) passed on the deployed site. Single story 3.1 (`done`) covers all 13 requirements.
 - Decision: 2026-12-11 (user) OQ-5 settled: rejection marks the submission rejected and keeps it, visible to secretaries only, approvable later; no applicant notification in v1 (PRD Later).
 - Decision: 2026-12-11 (user) OQ-6 settled: membership drives repeat at least annually (PRD assumption confirmed).
 - Decision: 2026-12-11 refined without a `prd-epic` (same gate call as E02, user approved): the parent PRD settles UJ-2's flow, the A–H mirror, app-handled "For Official Use Only" fields, secretary-only visibility, and the no-notification v1 answer; requirements above derive from it plus the OQ-5 ruling.
