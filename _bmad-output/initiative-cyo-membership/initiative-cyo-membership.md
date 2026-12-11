@@ -5,8 +5,10 @@ okrs: ["OKR-1", "OKR-2"]
 sources:
   - _bmad-output/initiative-cyo-membership/prd-cyo-membership/prd-cyo-membership.md
   - _bmad-output/initiative-cyo-membership/prd-cyo-membership/CYO-FORM.jpg
+  - _bmad-output/initiative-cyo-membership/ux-system-cyo-ui-refresh/ux-system-cyo-ui-refresh.md
 companions:
   - _bmad-output/initiative-cyo-membership/prd-cyo-membership/prd-cyo-membership.md
+  - _bmad-output/initiative-cyo-membership/ux-system-cyo-ui-refresh/ux-system-cyo-ui-refresh.md
 status: in-progress
 risk: medium
 ---
@@ -99,3 +101,4 @@ Counter-metrics:
 - Decision: 2026-12-10 member record deletion is a soft delete with restore: a secretary can bring a deleted member back, and the membership number is kept (OQ-4, user confirmed).
 - Decision: 2026-12-11 (user) OQ-5 settled — a rejected online submission is marked rejected and kept, secretaries-only, approvable later; no applicant notification in v1 (E03 epic Notes carry the detail). OQ-6 settled — membership drives repeat at least annually.
 - Open question: OQ-7 filtered-subset or DOCX export (rosters for events, editable lists) — owner: user — v2 consideration.
+- Decision: 2026-12-11 (user) E04 "Polished interface" added as post-PRD scope — the UI polish deferred at story 1.3 (deferred-work.md), driven by the user's 7-point brief and the approved UX system `ux-system-cyo-ui-refresh` (DESIGN.md + EXPERIENCE.md + approved mock). Its one deliberate change to accepted behavior: the signature moves from typed-on-/join to drawn-on-secretary-forms.

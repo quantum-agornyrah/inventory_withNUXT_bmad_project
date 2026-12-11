@@ -25,3 +25,13 @@ description = "An online submission lands in a pending list and becomes an appro
 covers = ["CAP-4"]
 okrs = ["OKR-1", "OKR-2"]
 after = [{ epic = 1, needs = "the member registry, secretary login, and numbering" }]
+
+# E04 is post-PRD scope added with user approval 2026-12-11 (UX system `ux-system-cyo-ui-refresh`); it maps to no CAP — its requirements derive from the approved design contracts.
+
+[[epic]]
+id = 4
+slug = "epic-interface-polish"
+title = "Polished interface"
+description = "Every page wears the approved design system: the roster is a paginated register table with a live member count, secretaries sign with a finger while the public form stops asking for a signature, and the PDF export reads like a register page — with no change to accepted E01–E03 behavior beyond that one signature swap. The secretaries walk phone and laptop at the end and call it a proper office tool."
+okrs = ["OKR-1"]
+after = [{ epic = 2, needs = "the digitize pages this refresh restyles" }, { epic = 3, needs = "the submission queue and public form this refresh restyles and whose signature rule it changes" }]
