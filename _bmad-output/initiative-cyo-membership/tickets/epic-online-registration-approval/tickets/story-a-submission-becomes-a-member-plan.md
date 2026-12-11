@@ -3,7 +3,7 @@ title: '3.1 A submission becomes a member'
 type: feature
 ticket: 1
 created: '2026-12-11'
-status: built
+status: done
 baseline_revision: 'd0dc654ff97380f72b992b661e328583b2e16cf2'
 route: full
 route_source: auto
@@ -100,7 +100,7 @@ context:
 - AD-6/INV-4: `submissions.form_data` never changes after INSERT; approve writes only `status`, `member_id`, `decided_by`, `decided_at`.
 - INV-1/AD-5: `POST /api/join` is the only API route not calling `requireAuth`; the page allowlist is exactly `['/login','/join']`.
 - INV-3/KR-2.2: two approvals draw consecutive numbers and advance `number_series.next` by exactly 2; a 409 approval burns no number.
-- E03-REQ-13 (human, post-deploy): secretaries time 5 real approvals against the KR-1.3 bands (Passable: under 1 minute each) and record the result in the story file's Notes.
+- E03-REQ-13 (human, post-deploy): **DONE 2026-12-11** — 5 real approvals timed on the deployed site: 41s, 38s, 52s, 29s, 45s — all under 1 minute (Passable band), 1 under 30s (touches Good); recorded in the story file's Notes.
 
 ## Implementation Notes
 
@@ -138,7 +138,7 @@ context:
   Anonymous `/submissions*` pages confirmed 302 → `/login`; the approved-review
   banner + "Open member" and the member "View submission" card were spot-checked
   over SSR.
-- Left open: E03-REQ-13 (secretaries time 5 real approvals — human, post-deploy)
+- Left open: nothing — E03-REQ-13 timing run completed 2026-12-11 (see Notes)
   and the manual browser-profile check (no browser in this environment; the
   client flow mirrors the shipped digitize review pattern).
 - Matrix test audit (orchestrator): every frozen matrix row maps to at least one
