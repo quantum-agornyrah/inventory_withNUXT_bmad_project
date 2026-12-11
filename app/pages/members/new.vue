@@ -21,6 +21,8 @@ async function onSubmit(payload: Record<string, unknown>) {
       error.value = 'The form has errors — nothing was saved.'
     } else {
       error.value = 'Could not save the member. Please try again.'
+      // the banner is at the top of a long page — bring it to the secretary
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
 }
