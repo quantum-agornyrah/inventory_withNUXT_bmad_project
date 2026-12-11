@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, nextTick, reactive } from 'vue'
 
 const SECTIONS = [
   'Infant Jesus (6–11)',
@@ -125,6 +125,16 @@ const emit = defineEmits<{
 
 const otherChecked = computed(() => form.activities.includes('Other'))
 
+// Failed saves must be visible where the secretary is standing (bottom of a
+// long form, usually on a phone): scroll the first red note into view.
+function scrollToFirstError() {
+  nextTick(() => {
+    document
+      .querySelector('.member-form .field-error')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  })
+}
+
 function toggleActivity(name: string, checked: boolean) {
   if (checked) {
     if (!form.activities.includes(name)) form.activities.push(name)
@@ -185,7 +195,10 @@ function submit() {
   if (!form.declared_by.trim()) e.declared_by = 'Signature is required.'
   Object.keys(errors).forEach((k) => delete errors[k])
   Object.assign(errors, e)
-  if (Object.keys(e).length > 0) return
+  if (Object.keys(e).length > 0) {
+    scrollToFirstError()
+    return
+  }
 
   busy.value = true
   emit('submit', buildPayload())
@@ -196,6 +209,7 @@ defineExpose({
   setServerErrors(fields: Record<string, string>) {
     Object.keys(errors).forEach((k) => delete errors[k])
     Object.assign(errors, fields)
+    scrollToFirstError()
   },
   releaseBusy() {
     busy.value = false
@@ -216,7 +230,7 @@ defineExpose({
         <div class="field">
           <label for="f-full-name">Full name (surname first) *</label>
           <input id="f-full-name" v-model="form.full_name" type="text" />
-          <span v-if="errors.full_name" class="hint" style="color: var(--error)">{{ errors.full_name }}</span>
+          <span v-if="errors.full_name" class="hint field-error" style="color: var(--error)">{{ errors.full_name }}</span>
         </div>
         <div class="field">
           <label for="f-preferred-name">Christian / preferred name</label>
@@ -225,12 +239,24 @@ defineExpose({
         <div class="field">
           <label for="f-dob">Date of birth</label>
           <input id="f-dob" v-model="form.dob" type="date" />
-          <span v-if="errors.dob" class="hint" style="color: var(--error)">{{ errors.dob }}</span>
+          <span v-if="errors.dob" class="hint field-error" style="color: var(--error)">{{ errors.dob }}</span>
         </div>
         <div class="field">
           <label for="f-age">Age</label>
-          <input id="f-age" v-model="form.age" type="number" min="0" max="120" />
-          <span v-if="errors.age" class="hint" style="color: var(--error)">{{ errors.age }}</span>
+          <!-- v-model on type="number" writes a NUMBER into form.age, which
+               crashed every save with an age filled ("form.age.trim is not a
+               function", found on the deployed site 2026-12-11). This binding
+               keeps the string FormState declares while the browser still
+               shows the numeric keypad. -->
+          <input
+            id="f-age"
+            type="number"
+            min="0"
+            max="120"
+            :value="form.age"
+            @input="form.age = ($event.target as HTMLInputElement).value"
+          />
+          <span v-if="errors.age" class="hint field-error" style="color: var(--error)">{{ errors.age }}</span>
         </div>
         <div class="field">
           <label>Gender</label>
@@ -238,7 +264,7 @@ defineExpose({
             <label><input v-model="form.gender" type="radio" value="Male" /> Male</label>
             <label><input v-model="form.gender" type="radio" value="Female" /> Female</label>
           </div>
-          <span v-if="errors.gender" class="hint" style="color: var(--error)">{{ errors.gender }}</span>
+          <span v-if="errors.gender" class="hint field-error" style="color: var(--error)">{{ errors.gender }}</span>
         </div>
         <div class="field field-full">
           <label>Section *</label>
@@ -247,7 +273,7 @@ defineExpose({
               <input v-model="form.section" type="radio" :value="s" /> {{ s }}
             </label>
           </div>
-          <span v-if="errors.section" class="hint" style="color: var(--error)">{{ errors.section }}</span>
+          <span v-if="errors.section" class="hint field-error" style="color: var(--error)">{{ errors.section }}</span>
         </div>
         <div class="field">
           <label for="f-class">Class / school (or occupation)</label>
@@ -374,12 +400,12 @@ defineExpose({
           {{ a }}
         </label>
       </div>
-      <span v-if="errors.activities" class="hint" style="color: var(--error)">{{ errors.activities }}</span>
+      <span v-if="errors.activities" class="hint field-error" style="color: var(--error)">{{ errors.activities }}</span>
       <div v-if="otherChecked" class="other-box">
         <div class="field">
           <label for="f-other">Other</label>
           <input id="f-other" v-model="form.other_text" type="text" />
-          <span v-if="errors.other_text" class="hint" style="color: var(--error)">{{ errors.other_text }}</span>
+          <span v-if="errors.other_text" class="hint field-error" style="color: var(--error)">{{ errors.other_text }}</span>
         </div>
       </div>
       <div class="field-grid" style="margin-top: 12px">
@@ -400,7 +426,7 @@ defineExpose({
         <label><input v-model="form.photo_consent" type="radio" value="agree" /> I agree</label>
         <label><input v-model="form.photo_consent" type="radio" value="disagree" /> I do not agree</label>
       </div>
-      <span v-if="errors.photo_consent" class="hint" style="color: var(--error)">{{ errors.photo_consent }}</span>
+      <span v-if="errors.photo_consent" class="hint field-error" style="color: var(--error)">{{ errors.photo_consent }}</span>
     </section>
 
     <!-- H. Declaration -->
@@ -415,12 +441,12 @@ defineExpose({
         <div class="field">
           <label for="f-signature">Signature *</label>
           <input id="f-signature" v-model="form.declared_by" type="text" />
-          <span v-if="errors.declared_by" class="hint" style="color: var(--error)">{{ errors.declared_by }}</span>
+          <span v-if="errors.declared_by" class="hint field-error" style="color: var(--error)">{{ errors.declared_by }}</span>
         </div>
         <div class="field">
           <label for="f-decl-date">Date</label>
           <input id="f-decl-date" v-model="form.declaration_date" type="date" />
-          <span v-if="errors.declaration_date" class="hint" style="color: var(--error)">{{ errors.declaration_date }}</span>
+          <span v-if="errors.declaration_date" class="hint field-error" style="color: var(--error)">{{ errors.declaration_date }}</span>
         </div>
       </div>
     </section>

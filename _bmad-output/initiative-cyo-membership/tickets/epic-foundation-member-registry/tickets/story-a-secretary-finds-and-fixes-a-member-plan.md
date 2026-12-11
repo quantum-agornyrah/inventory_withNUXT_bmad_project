@@ -3,7 +3,7 @@ title: 'A secretary finds and fixes a member'
 type: feature
 ticket: '2'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: '17bc2ba625d88fcf8e0f16e722749fc560e88d5d'
 route: full
 route_source: auto
