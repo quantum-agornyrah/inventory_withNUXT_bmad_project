@@ -3,7 +3,7 @@ title: 'The drive, digitized'
 type: feature
 ticket: 1
 created: '2026-12-11'
-status: built
+status: done
 baseline_revision: '60e2b35b48dabbf255fb495e811a4dd301311454'
 route: full
 route_source: auto

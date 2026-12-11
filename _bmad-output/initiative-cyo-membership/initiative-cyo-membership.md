@@ -51,7 +51,7 @@ Counter-metrics:
 | --- | --- | --- | --- |
 | CAP-1 | Member registry: record, search, filter, manual add/edit, full-list export | E01 | OKR-1, OKR-2 |
 | CAP-2 | Secretary access: login, internal-only pages | E01 | OKR-1 |
-| CAP-3 | Paper form digitization: upload, extraction, review | E02 | OKR-1, OKR-2 |
+| CAP-3 | Paper form digitization: upload, review, confirm (extraction deferred to v2 — decision 2026-12-11) | E02 | OKR-1, OKR-2 |
 | CAP-4 | Online registration and approval: public form, pending list, approve/reject | E03 | OKR-1, OKR-2 |
 
 ## Invariants
@@ -65,7 +65,7 @@ Counter-metrics:
 ## Done when
 
 - KR-1.1 at Good: after E01 ships, 5 real lookups each find a member's contact by name or phone in under 10s, including filter by section or activity.
-- KR-1.2 at Good: during E02, 5 real drive forms each become a confirmed searchable record in under 2 min, extraction pre-filling 80% or more of fields correctly.
+- KR-1.2 at Passable: during E02, 5 real drive forms each become a confirmed searchable record in under 5 min of secretary time (Good band deferred to v2 with the extraction module — decision 2026-12-11).
 - KR-1.3 at Good: during E03, 5 online submissions each become an approved member in under 30s of secretary time.
 - KR-2.1 at Passable: 15 of 15 drive forms digitized within 2 weeks of E02 shipping.
 - INV-3 holds throughout: zero reused or missing membership numbers, the number visible on every record (KR-2.2).
@@ -80,7 +80,7 @@ Counter-metrics:
 - Non-goal: no filtered-subset or DOCX export in v1 — full member list to PDF only.
 - Non-goal: no multi-organization support, no audit logs, no member portal.
 - Touch point: hosting (app, Postgres, file storage) — deploys and serves the app, stores scans; chosen before E01 deployment (OQ-3); owner: E01.
-- Touch point: text extraction for handwritten forms — a scan goes in, proposed field values come out; decided at E02 inception (OQ-2); owner: E02.
+- Touch point: text extraction for handwritten forms — deferred to version 2 (decision 2026-12-11, arch-epic AD-4 triple gate); owner: E02.
 
 ## References
 
@@ -94,9 +94,8 @@ Counter-metrics:
 - Decision: stack fixed 2026-12-10: Nuxt 3 + TypeScript, Pinia, Nitro + Postgres; hosted responsive web, no desktop or mobile app (AGENTS.md).
 - Assumption: the member-list export is PDF-first in v1; DOCX and filtered-subset exports stay Later (proposed 2026-12-10, not yet confirmed).
 - Open question: OQ-1 what a manual lookup costs today (time, missed follow-ups) — owner: user — needed before E01 story refinement.
-- Open question: OQ-2 text-extraction approach or vendor for handwritten forms — owner: Winston, with the user — needed at E02 inception.
+- Decision: 2026-12-11 (user) text extraction for handwritten forms deferred to version 2 (E02 story 2.2 dropped; arch-epic AD-4 triple gate: manual-entry bottleneck + ≥ 100 forms/year + parish consent for process-only cloud OCR). KR-1.2 ships v1 at Passable; the Good band and OQ-2 settle with the v2 module.
 - Open question: OQ-3 hosting provider and budget — owner: user, with Winston — needed before E01 deployment.
 - Decision: 2026-12-10 member record deletion is a soft delete with restore: a secretary can bring a deleted member back, and the membership number is kept (OQ-4, user confirmed).
-- Open question: OQ-5 rejection of an online submission: notify the applicant? keep the data? — owner: user — needed at E03.
-- Open question: OQ-6 whether membership drives repeat on a schedule (currently assumed at least annually) — owner: user — nice to have before E03.
+- Decision: 2026-12-11 (user) OQ-5 settled — a rejected online submission is marked rejected and kept, secretaries-only, approvable later; no applicant notification in v1 (E03 epic Notes carry the detail). OQ-6 settled — membership drives repeat at least annually.
 - Open question: OQ-7 filtered-subset or DOCX export (rosters for events, editable lists) — owner: user — v2 consideration.

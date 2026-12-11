@@ -35,6 +35,7 @@ interface MemberDetail {
   created_at: string
   deleted: boolean
   digitizationId: number | null
+  submissionId: number | null
   activities: Array<{ name: string; otherText: string | null }>
 }
 
@@ -238,8 +239,9 @@ const fmtDateTime = (v: string | null | undefined): string =>
           </dl>
         </section>
 
-        <!-- INV-4 — the paper form this member was digitized from, if any. -->
-        <section v-if="m.digitizationId" class="card">
+        <!-- INV-4 — the paper form this member was digitized from, if any.
+             Hidden while deleted, like the actions above (E02 retro AI-E2-11). -->
+        <section v-if="m.digitizationId && !m.deleted" class="card">
           <h3 class="section-title">Original paper form</h3>
           <p class="form-note" style="margin: 0 0 12px">
             This member was created by digitizing a photographed paper form.
@@ -251,6 +253,17 @@ const fmtDateTime = (v: string | null | undefined): string =>
             rel="noopener"
             >View scan</a
           >
+        </section>
+
+        <!-- E03-REQ-11 / INV-4 — the online submission this approval produced
+             this member from, if any: the applicant's original payload. Hidden
+             while deleted, same rule as the scan card. -->
+        <section v-if="m.submissionId && !m.deleted" class="card">
+          <h3 class="section-title">Original online submission</h3>
+          <p class="form-note" style="margin: 0 0 12px">
+            This member was created by approving an online registration.
+          </p>
+          <NuxtLink class="btn btn-plain" :to="`/submissions/${m.submissionId}`">View submission</NuxtLink>
         </section>
 
         <p class="form-note">

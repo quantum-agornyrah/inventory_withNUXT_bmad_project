@@ -53,14 +53,14 @@ Counter-metric: correction rate on extracted fields — IF it exceeds 30%, THEN 
 ## Requirements
 
 - **E02-REQ-01 — Scan upload:** WHEN a secretary uploads a photographed paper form, the app shall store the scan and start a pending digitization.
-- **E02-REQ-02 — Extraction proposals pre-fill:** WHEN extraction proposes field values for a scan, the app shall pre-fill the review form with the proposals.
+- **E02-REQ-02 — Extraction proposals pre-fill (deferred to v2 — AD-4, 2026-12-11):** WHEN extraction proposes field values for a scan, the app shall pre-fill the review form with the proposals.
 - **E02-REQ-03 — Unfilled fields stay blank:** IF no usable proposal exists for a field, THEN the app shall leave that field blank in review for manual entry.
 - **E02-REQ-04 — Review corrects every field:** WHEN a secretary reviews a pending digitization, the app shall let the secretary correct every registration-form field (sections A–H) before confirming.
 - **E02-REQ-05 — Confirm creates the member:** WHEN a secretary confirms a review, the app shall create an active member through E01's registry with the next number.
 - **E02-REQ-06 — Pending stays out:** IF a digitization is not confirmed, THEN the app shall keep it out of the member list, search, and export.
 - **E02-REQ-07 — Scan stays linked:** The app shall serve each digitized form's original scan, from the member record it produced, only to a signed-in secretary.
 - **E02-REQ-08 (OKR-2) — Digitized count:** The app shall report the count of confirmed digitizations for the drive batch.
-- **E02-REQ-09 (OKR-1) — Correction tracking:** WHEN a secretary confirms a review with changed fields, the app shall record which fields changed against the extraction proposals.
+- **E02-REQ-09 (OKR-1) — Correction tracking (deferred to v2 — AD-4, 2026-12-11):** WHEN a secretary confirms a review with changed fields, the app shall record which fields changed against the extraction proposals.
 - **E02-REQ-10 (OKR-1) — KR-1.2 timing:** WHEN E02's live check runs, the secretary shall record 5 real drive-form digitization timings against the KR-1.2 bands.
 
 ## Story Coverage Matrix
@@ -68,7 +68,7 @@ Counter-metric: correction rate on extracted fields — IF it exceeds 30%, THEN 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **S1** | A photographed form gets attached, entered, and confirmed into a numbered searchable member; the drive batch count grows | E02-REQ-01, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-10 | INV-1, INV-2, INV-3, INV-4, INV-5 | OKR-1, OKR-2 |
-| **S2** | Extraction reads the handwriting and pre-fills the review; changed fields are tracked against the 30% fallback rule | E02-REQ-02, E02-REQ-09 | INV-1, INV-2, INV-4, INV-5 | OKR-1 |
+| **S2** *(dropped from v1 — deferred to v2 per AD-4, 2026-12-11)* | Extraction reads the handwriting and pre-fills the review; changed fields are tracked against the 30% fallback rule | E02-REQ-02, E02-REQ-09 | INV-1, INV-2, INV-4, INV-5 | OKR-1 |
 
 ## Done when
 
@@ -81,7 +81,7 @@ Counter-metric: correction rate on extracted fields — IF it exceeds 30%, THEN 
 
 - Non-goal: no online registration (E03), no member portal, no notification of digitization to anyone.
 - Waits on epic-foundation-member-registry: the digitized member is created, numbered, and stored through E01's registry, login, and numbering (PRD UJ-1).
-- Touch point: text extraction for handwritten forms — a scan goes in, proposed field values come out; the approach or vendor is decided at inception (OQ-2); owner: epic-paper-form-digitization.
+- Touch point: text extraction for handwritten forms — deferred to version 2 (AD-4, 2026-12-11); reopen only when all AD-4 gates hold (KR-1.2 timings show manual entry is the bottleneck; volume ≥ 100 forms/year; parish sign-off for process-only cloud OCR); owner: epic-paper-form-digitization.
 
 ## References
 
@@ -96,5 +96,6 @@ Counter-metric: correction rate on extracted fields — IF it exceeds 30%, THEN 
 - Decision: 2026-12-11 (user) OQ-2 (extraction approach/vendor) and the scan-storage contract are deferred to a fresh Winston (arch-epic) chat immediately before building S2 ("later"); S1 stays inside the app's own $0 stack (no third-party storage touching minors' data, PRD risk line).
 - Decision: 2026-12-11 no `ux-epic` pass (user pattern from E01, now extended): the review screen reuses E01's member-form layout; visual styling rides the post-features polish pass in deferred-work.md.
 
-- Open question: OQ-2 text-extraction approach or vendor for handwritten forms — owner: Winston, with the user — needed at inception.
+- Dropped: 2026-12-11 story 2.2 "The form reads itself" (E02-REQ-02, E02-REQ-09) — deferred to version 2 per AD-4 (user decision 2026-12-11, "cut it out and focus on what we have now; the module could be added for version 2"). v1 ships drive digitization on 2.1's blank-entry path; the v2 module must build against 2.1's shipped seams (arch-epic, Story seam contracts), not around them.
+- Decision: 2026-12-11 (user) extraction deferred to v2, triple-gated (arch-epic AD-4): reopen 2.2 only when (a) recorded KR-1.2 timings show manual entry is the bottleneck, (b) expected volume reaches ≥ 100 forms/year, and (c) the parish gives explicit sign-off for process-only cloud OCR of member photos. OQ-2 settles as "not in v1"; KR-1.2 ships v1 at Passable on the manual path — the Good band rides with the v2 module.
 - Waits on epic-foundation-member-registry because: a confirmed form creates an active, numbered member through E01's registry.

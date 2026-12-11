@@ -58,13 +58,25 @@ const str = (v: unknown): string | null =>
   typeof v === 'string' && v.trim() !== '' ? v.trim() : null
 const bool = (v: unknown): boolean | null => (v === true || v === false ? v : null)
 
+export interface ValidateMemberFormOptions {
+  /**
+   * When false, a missing/empty `section` passes (the public /join form never
+   * asks for it — E03-REQ-02); a non-empty section must still be a valid band.
+   * Defaults to true: add/edit/confirm/approve keep the full rule.
+   */
+  requireSection?: boolean
+}
+
 /**
  * Shared member-form validator (E01-REQ-02 / E01-REQ-03 / E01-REQ-04):
  * the identical rules and error messages for POST (add) and PATCH (edit),
  * so the two endpoints can never drift apart. Extracted verbatim from S1's
  * inline validation in members.post.ts.
  */
-export function validateMemberForm(body: Record<string, unknown>): MemberFormValidation {
+export function validateMemberForm(
+  body: Record<string, unknown>,
+  opts?: ValidateMemberFormOptions
+): MemberFormValidation {
   const errors: Record<string, string> = {}
 
   const fullName = str(body.full_name)
@@ -72,7 +84,7 @@ export function validateMemberForm(body: Record<string, unknown>): MemberFormVal
 
   const section = str(body.section)
   if (!section) {
-    errors.section = 'Section is required.'
+    if (opts?.requireSection !== false) errors.section = 'Section is required.'
   } else if (!(SECTIONS as readonly string[]).includes(section)) {
     errors.section = 'Section must be one of the CYO age bands.'
   }
