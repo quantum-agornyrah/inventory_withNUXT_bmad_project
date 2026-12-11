@@ -9,6 +9,7 @@ sources:
   - _bmad-output/initiative-cyo-membership/prd-cyo-membership/prd-cyo-membership.md
 companions:
   - _bmad-output/initiative-cyo-membership/prd-cyo-membership/prd-cyo-membership.md
+  - _bmad-output/initiative-cyo-membership/tickets/epic-online-registration-approval/arch-epic-online-registration-approval/arch-epic-online-registration-approval.md
 after: ["epic-foundation-member-registry"]
 refined: true
 risk: low
@@ -82,6 +83,7 @@ Rows this epic moves, verbatim from the initiative PRD's OKRs; stories settle at
 
 - parent — _bmad-output/initiative-cyo-membership/initiative-cyo-membership.md, section Capabilities
 - prd — _bmad-output/initiative-cyo-membership/prd-cyo-membership/prd-cyo-membership.md, sections Epic map (E03), Journeys (UJ-2), OKRs (KR-1.3)
+- architecture — _bmad-output/initiative-cyo-membership/tickets/epic-online-registration-approval/arch-epic-online-registration-approval/arch-epic-online-registration-approval.md, sections Story seam contracts, Data schema and migrations, Invariants and decisions (AD-5..9)
 - source — _bmad-output/initiative-cyo-membership/prd-cyo-membership/CYO-FORM.jpg, registration form sections A–H
 
 ## Notes
@@ -92,3 +94,4 @@ Rows this epic moves, verbatim from the initiative PRD's OKRs; stories settle at
 - Decision: 2026-12-11 (user) no `ux-epic` pass (E01/E02 pattern extended): the public form reuses `MemberForm.vue`'s field set; styling rides the deferred polish pass.
 - Decision: 2026-12-11 (user) Winston `arch-epic` pass in a fresh chat before story slicing — the public unauthenticated endpoint (the app's only INV-1 exception), the submission state machine (pending/approved/rejected), and the approval seam into E01's numbering.
 - Waits on epic-foundation-member-registry because: approval creates an active, numbered member through E01's registry.
+- Decision: 2026-12-11 (user) one-story slice approved: "A submission becomes a member" carries all 13 requirements with the KR-1.3 timing run as its human step; a separate rejected/pending-queue tail story was declined — it shares the approve route, queue page, and state machine with the vertical journey (one code lane, verified in one sitting).
