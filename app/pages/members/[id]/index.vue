@@ -33,11 +33,52 @@ interface MemberDetail {
   declared_by: string
   declaration_date: string | null
   created_at: string
+  deleted: boolean
   activities: Array<{ name: string; otherText: string | null }>
 }
 
 const route = useRoute()
-const { data: m, error } = await useFetch<MemberDetail>(`/api/members/${route.params.id}`)
+const { data: m, error, refresh } = await useFetch<MemberDetail>(`/api/members/${route.params.id}`)
+
+const actionBusy = ref(false)
+const actionError = ref('')
+
+// E01-REQ-09 — soft delete with a confirmation step; the row, its number and
+// its history stay (INV-3), the member just leaves the active list.
+async function removeMember() {
+  if (!m.value || actionBusy.value) return
+  if (
+    !window.confirm(
+      `Delete ${m.value.full_name} (${m.value.displayNumber})?` +
+        ' They leave the active list but keep their membership number.'
+    )
+  ) {
+    return
+  }
+  actionBusy.value = true
+  actionError.value = ''
+  try {
+    await $fetch(`/api/members/${m.value.id}`, { method: 'DELETE' })
+    await navigateTo('/')
+  } catch {
+    actionError.value = 'Could not delete the member. Please try again.'
+    actionBusy.value = false
+  }
+}
+
+// E01-REQ-10 — restore brings the member back with the same number.
+async function restoreMember() {
+  if (!m.value || actionBusy.value) return
+  actionBusy.value = true
+  actionError.value = ''
+  try {
+    await $fetch(`/api/members/${m.value.id}/restore`, { method: 'POST' })
+    await refresh()
+  } catch {
+    actionError.value = 'Could not restore the member. Please try again.'
+  }
+  actionBusy.value = false
+}
 
 const orDash = (v: string | number | null | undefined): string =>
   v === null || v === undefined || v === '' ? '—' : String(v)
@@ -74,8 +115,33 @@ const fmtDateTime = (v: string | null | undefined): string =>
             <span class="detail-number">{{ m.displayNumber }}</span>
             <span v-if="m.missingContact" class="detail-flag">No usable contact</span>
           </div>
-          <NuxtLink class="btn btn-primary" to="/">Back to list</NuxtLink>
+          <div class="detail-actions">
+            <!-- Deleted members are read-only: view + Restore only (no Edit). -->
+            <NuxtLink v-if="!m.deleted" class="btn" :to="`/members/${m.id}/edit`">Edit</NuxtLink>
+            <button
+              v-if="!m.deleted"
+              class="btn btn-danger"
+              type="button"
+              :disabled="actionBusy"
+              @click="removeMember"
+            >
+              Delete
+            </button>
+            <button
+              v-else
+              class="btn btn-primary"
+              type="button"
+              :disabled="actionBusy"
+              @click="restoreMember"
+            >
+              Restore
+            </button>
+            <NuxtLink class="btn btn-primary" to="/">Back to list</NuxtLink>
+          </div>
         </div>
+
+        <p v-if="m.deleted" class="banner banner-deleted">This member is deleted — restore them to make changes.</p>
+        <p v-if="actionError" class="form-error" role="alert">{{ actionError }}</p>
 
         <!-- A. Member's Information -->
         <section class="card">

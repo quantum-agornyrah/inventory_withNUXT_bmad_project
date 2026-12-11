@@ -61,7 +61,17 @@ interface FormState {
   declaration_date: string
 }
 
-const form = reactive<FormState>({
+const props = withDefaults(
+  defineProps<{
+    /** Pre-fill for edit: keys as in FormState, all values strings / string[]. */
+    initial?: Record<string, string | string[]> | null
+    /** Label of the submit button; defaults to the add-form wording. */
+    submitLabel?: string
+  }>(),
+  { initial: null, submitLabel: 'Save member' }
+)
+
+const emptyForm = (): FormState => ({
   full_name: '',
   preferred_name: '',
   dob: '',
@@ -93,6 +103,18 @@ const form = reactive<FormState>({
   declared_by: '',
   declaration_date: ''
 })
+
+const form = reactive<FormState>(emptyForm())
+
+// Edit mode: seed the form from the record the parent page mapped. Only
+// known FormState keys are applied, and the empty form is the fallback.
+if (props.initial) {
+  const seed = emptyForm() as unknown as Record<string, string | string[]>
+  for (const key of Object.keys(seed)) {
+    if (key in props.initial) seed[key] = props.initial[key] as string | string[]
+  }
+  Object.assign(form, seed)
+}
 
 const errors = reactive<Record<string, string>>({})
 const busy = ref(false)
@@ -405,7 +427,7 @@ defineExpose({
 
     <div class="form-actions">
       <button class="btn btn-primary" type="submit" :disabled="busy">
-        {{ busy ? 'Saving…' : 'Save member' }}
+        {{ busy ? 'Saving…' : submitLabel }}
       </button>
       <NuxtLink class="btn" style="background: #fff; border-color: var(--line); color: var(--ink)" to="/">
         Cancel
