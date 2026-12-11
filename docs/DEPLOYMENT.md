@@ -6,17 +6,20 @@ are free at this scale. Nothing here needs paid tiers.
 
 ## Environment contract
 
-The app reads exactly five variables. The **same names** live in the local
-`.env` (untracked) and in Vercel — production values are pasted only into the
-Neon/Vercel dashboards and the local `.env`; never commit or paste them
-anywhere else.
+The **deployed app reads exactly two variables** — `DATABASE_URL` and
+`SESSION_SECRET` — and those are the only ones Vercel needs. The two
+`SECRETARY_*` pairs are **laptop-only, seed-time-only**: `scripts/seed.mjs`
+reads them to write the secretary accounts into Postgres; the running app
+never reads them. The same names live together in the local `.env`
+(untracked); production values are pasted only into the Neon/Vercel
+dashboards and the local `.env` — never commit or paste them anywhere else.
 
-| Variable | What it is |
-| --- | --- |
-| `DATABASE_URL` | Neon **pooled** connection string (host contains `-pooler`). The app uses this; PgBouncer transaction mode is supported (`prepare: false` in `server/utils/db.ts`). |
-| `SESSION_SECRET` | Long random string HMAC-signing the session cookie. Generate one: `openssl rand -hex 32`. Use a *different* value than local dev. |
-| `SECRETARY_1_NAME` / `SECRETARY_1_PASSWORD` | First secretary account (seeded by `npm run db:seed`). |
-| `SECRETARY_2_NAME` / `SECRETARY_2_PASSWORD` | Second secretary account. |
+| Variable | Where it's needed | What it is |
+| --- | --- | --- |
+| `DATABASE_URL` | Vercel + laptop | Neon **pooled** connection string (host contains `-pooler`). The app uses this; PgBouncer transaction mode is supported (`prepare: false` in `server/utils/db.ts`). |
+| `SESSION_SECRET` | Vercel + laptop | Long random string HMAC-signing the session cookie. Generate one: `openssl rand -hex 32`. Use a *different* value than local dev. |
+| `SECRETARY_1_NAME` / `SECRETARY_1_PASSWORD` | laptop, at `npm run db:seed` only | First secretary account written into Postgres by the seed script. |
+| `SECRETARY_2_NAME` / `SECRETARY_2_PASSWORD` | laptop, at `npm run db:seed` only | Second secretary account written into Postgres by the seed script. |
 
 Nitro auto-detects the Vercel platform at build time — do **not** pin
 `nitro.preset` in `nuxt.config.ts`; local `npm run build` stays a node-server
@@ -48,15 +51,21 @@ build and Vercel swaps the preset itself.
 
 1. Push this repository to GitHub and **Import** it in Vercel (framework
    preset: Nuxt; defaults otherwise fine).
-2. In the project's **Settings → Environment Variables**, add the five
-   variables above. `DATABASE_URL` = the **pooled** Neon URL (the one marked
-   non-secret/"connection string" in Neon so Vercel injects it unquoted).
-3. Deploy. HTTPS is automatic; Vercel sets `x-forwarded-proto`, which the app
+2. In the project's **Settings → Environment Variables**, add **only the two
+   runtime variables** from the contract above: `DATABASE_URL` = the **pooled**
+   Neon URL (the one marked non-secret/"connection string" in Neon so Vercel
+   injects it unquoted) and `SESSION_SECRET`. The `SECRETARY_*` values do not
+   belong on Vercel — they are laptop-only seed-time inputs.
+3. Pin the build/runtime **Node.js version to 22** under **Settings →
+   General → Build & Development Settings** (matching local development):
+   pdfkit's dependency chain requires Node >= 20.19, and Vercel's default
+   image otherwise decides the version for you.
+4. Deploy. HTTPS is automatic; Vercel sets `x-forwarded-proto`, which the app
    uses to mark the session cookie `Secure` (localhost dev over plain HTTP
    keeps working without any flag).
-4. Do **not** enable Vercel Analytics or any third-party monitoring — member
+5. Do **not** enable Vercel Analytics or any third-party monitoring — member
    data must not touch analytics (PRD risk line).
-5. **Delete any Vercel cron/job** suggestions — backups deliberately run in
+6. **Delete any Vercel cron/job** suggestions — backups deliberately run in
    GitHub Actions, never in Vercel.
 
 ## 3. Post-deploy smoke checks
@@ -97,21 +106,20 @@ Setup:
 1. GitHub → Actions → latest **Nightly database backup** run → download the
    `cyo-membership-backup-*` artifact, unzip it to get
    `cyo-membership-backup.dump`.
-2. Restore into a (re)created Neon database **from the laptop**, with the
-   Postgres 17 client tools installed locally:
+2. Restore into a **fresh, empty** Neon database (a new project or branch)
+   **from the laptop**, with the Postgres 17 client tools installed locally.
+   Do **not** run `npm run db:migrate` first: the dump carries the schema
+   itself, and its `CREATE TABLE` statements would collide with a migrated
+   database. One command, on the empty database:
 
    ```bash
-   # Neon must be migrated to the same schema first (fresh project → empty),
-   # then:
-   pg_restore --no-owner --dbname='<Neon DIRECT url>' cyo-membership-backup.dump
+   pg_restore --no-owner --no-privileges --dbname='<Neon DIRECT url>' cyo-membership-backup.dump
    ```
 
-   If restoring onto a brand-new project, run
-   `DATABASE_URL='<direct>' npm run db:migrate` first **only if** the dump is
-   older than the current schema; the dump itself contains the schema, so for
-   a truly empty database `pg_restore` alone suffices.
-3. Verify with `npm run db:migrate` against the direct URL (idempotent — it
-   should only skip), sign in, and open `/api/numbers/check`.
+   `--no-privileges` drops the `GRANT`s to the old role names the dump
+   carries, which would fail against a new Neon project's roles.
+3. Sign in as a secretary and open `/api/numbers/check` — the series and
+   members should match the night of the dump.
 
 ## 6. Local development (unchanged)
 

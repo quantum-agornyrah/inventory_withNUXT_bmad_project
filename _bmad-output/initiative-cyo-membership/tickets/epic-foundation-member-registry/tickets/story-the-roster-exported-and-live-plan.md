@@ -3,14 +3,14 @@ title: 'The roster, exported and live'
 type: feature
 ticket: '3'
 created: '2026-12-11'
-status: in-progress
+status: built
 baseline_revision: 'fb77dfb2458cd72167886353e6c465e2d8f429f2'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: []
 ---
@@ -84,9 +84,34 @@ context: []
 
 ## Implementation Notes
 
+- 2026-12-11 Built by the step-03 subagent per plan: `server/api/members/export.get.ts` (pdfkit, gated, read-only, active rows + activity string_agg, golden header, `No members.` empty case, dated attachment filename); Export PDF link in the list toolbar; `secure` cookie via `x-forwarded-proto` (deferred-work item closed); `db.ts` `{ max: 3, prepare: false }` for Neon's PgBouncer; `.github/workflows/nightly-backup.yml` (02:30 UTC, postgres:17-alpine, custom-format dump → artifact, 90-day retention, `workflow_dispatch` for drills); `docs/DEPLOYMENT.md` runbook; `scripts/verify-s3.sh` (27 checks incl. PDF text extraction that inflates streams and decodes pdfkit's hex `TJ` operand).
+- Out-of-plan change (logged in Plan Change Log): `app/pages/members/[id]/edit.vue` `id` now `Number(route.params.id)` — Nitro typed routes narrow `` `/api/members/${string}` `` to GET only, and `npx nuxi typecheck` was failing at baseline `fb77dfb` (implementer proved via stash; plan demanded exit 0). Matches the sibling `[id]/index.vue` pattern; PATCH route untouched.
+- The implementer committed the work itself as `9bc2ea3` on `opencode/build` (local, unpushed) instead of leaving it dirty for step-05 — squashed workflow otherwise; step-05 will not double-commit.
+- 2026-12-11 Verified by the facilitator after final state: DB reset to baseline; `db:migrate`+`db:seed` rerun clean; `verify-s3.sh` **27/27 PASS**; `verify-s2.sh` **43/43**; `verify-s1.sh` **23/23**; `npx nuxi typecheck` exit 0; `npm run build` exit 0 with Nitro preset `node-server` (not pinned). DB reset to baseline again; dev server stopped.
+- Matrix audit: all five testable rows covered by passing verify-s3 checks. The E01-REQ-18 row is a timed human measurement on the deployed site — covered by the open Deploy task + `docs/DEPLOYMENT.md §3` checklist, exactly as E01-REQ-19 was in S1.
+
+- 2026-12-11 Post-review patches (triage #2,3,5 doc fixes; #4 guarded export download; #6 continuation line wraps) applied by the step-03 implementer. Facilitator re-verification on the patched tree: DB reset; `verify-s3.sh` 27/27, `verify-s2.sh` 43/43, `verify-s1.sh` 23/23; `npx nuxi typecheck` exit 0; `npm run build` exit 0. Real-browser (headless Chrome + CDP) check of the new client path: export click downloads `cyo-member-list-2026-12-11.pdf` (`%PDF-1.3`, endpoint filename preserved) with no error-page navigation, and a logged-out export click redirects to `/login` through the auth plugin's 401 guard. DB reset to baseline; dev server and Chrome stopped. One carried risk stands: the workflow itself has never run on GitHub (first `Run workflow` drill is in the runbook checklist).
+- Remaining open task: **Deploy (human-in-the-loop)** — Neon + Vercel account setup, migrate/seed against the direct URL, env vars, Node 22, Actions secret, then deployed-site smoke checks incl. the 5 KR-1.1 timings from a phone (steps in `docs/DEPLOYMENT.md`). E01-REQ-18/OKR-1 and the deployed-DB halves of OKR-2/INV-1 get their evidence there.
+
 ## Plan Change Log
 
+- 2026-12-11 (build): `edit.vue` switched `String(route.params.id)` → `Number(...)` — Nitro typed routes made the PATCH `$fetch` fail `npx nuxi typecheck`, and the plan's Verification requires exit 0. Known-bad state avoided: shipping a story whose typecheck fails. KEEP: the sibling `[id]/index.vue` call pattern is the reference for API calls with dynamic ids.
+
 ## Review Triage Log
+
+### Pass 1 — 2026-12-11 — lens: quick — verdicts: high 0 / medium 1 / low 4 / false 2 / maybe-false 0
+
+| # | Finding (location — claim) | Verdict | Route | Evidence |
+|---|---|---|---|---|
+| 1 | plan Tasks — E01-REQ-18/OKR-2 evidence not produced yet | false | — | The Deploy task is the plan's staged human-in-the-loop step, explicitly left open; story acceptance runs after it, mirroring S1's E01-REQ-19 handling. No code defect or deviation at any cited location — rejected under the plan-file rule. |
+| 2 | `docs/DEPLOYMENT.md` — "exactly five variables" lists six names; app reads only 2, `SECRETARY_*` are seed-time only | low | patch | Verified: `SECRETARY_` has zero occurrences under `server/` — only `scripts/seed.mjs` (run from the laptop) reads them. Over-provisioning puts four unusable secret values into Vercel and the count misleads the user at setup. Direct doc fix. |
+| 3 | `docs/DEPLOYMENT.md §5` — restore steps self-contradict; following the comment makes `pg_restore` abort; grants can error on a fresh project | medium | patch | Contradiction verified (comment: migrate schema first; prose: pg_restore alone suffices). Reviewer's mechanism partly wrong — ALL `CREATE TABLE`s in `0001_init.sql` are `IF NOT EXISTS` — but the outcome holds: the dump's plain `CREATE TABLE`s collide with a migrated database, so the documented comment-order fails. `--no-owner`-only dumps carry GRANTs to old role names → needs `--no-privileges` on a fresh Neon project. Broken recovery doc for a story whose point is backup safety. |
+| 4 | `app/pages/index.vue:129` — expired session + Export link shows raw 401 page, not the sign-in redirect | low | patch | Verified: `app/plugins/auth.ts:24–49` guards only the wrapped `$fetch`/`useFetch`; a plain `<a>` is browser navigation outside it. 12h sessions make stale-tab clicks realistic; no data served (INV-1 holds), wording of the AC only half honored. Direct fix: fetch the PDF through the guarded client (arrayBuffer + object-URL download) so the existing 401 guard redirects. |
+| 5 | No Node pinning for Vercel; pdfkit chain needs ≥20.17/20.19 | low | patch | Verified: `package.json` has no `engines`; `package-lock.json` floors `@noble/*` at 20.19. Vercel's current default (22) works, but nothing fixes the runtime version — a stale project setting silently breaks the story's headline feature. Direct doc fix: runbook §2 states to set Node 22. |
+| 6 | `server/api/members/export.get.ts` — `lineBreak: false` lets long continuation lines overflow the page silently | low | patch | Geometry verified: second line joins guardian + all activities in one 9 pt run; 3+ activities + a guardian name approaches/exceeds the ~511 pt text width, so activities clip past the page edge. Matrix-critical fields (number, name, section, phones, guardian) lead the lines and survive; the loss is non-required tail — cosmetic-adjacent but real. Direct fix: let the continuation line wrap (verify-s3's extractor concatenates hex chunks in order, so needles survive wrapping). |
+| 7 | `server/utils/auth.ts:51–60` — `Secure` derives from a client-influenceable header | false | — | Checked: Vercel's proxy overwrites `x-forwarded-proto` and serverless functions are not directly reachable; the story's frozen deployment is Vercel. The bad outcome requires a topology the intent excludes. Nothing to fix at the cited location for the deployed platform. |
+
+No intent_gap or bad_plan entries → no loopback; patches dispatched to the step-03 implementer.
 
 ## Design Notes
 

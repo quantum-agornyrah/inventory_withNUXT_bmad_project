@@ -97,6 +97,8 @@ function renderRosterPdf(rows: ExportRow[], date: string): Promise<Buffer> {
           lineBreak: false
         })
       // Contact continuation: guardian name + relationship + phone, activities.
+      // Wraps normally (no lineBreak: false) so long guardian/activities text
+      // never overflows the page edge.
       const guardian = m.guardian_name
         ? `Guardian: ${m.guardian_name}${m.guardian_relationship ? ` (${m.guardian_relationship})` : ''}${
             m.guardian_phone ? ` — ${m.guardian_phone}` : ''
@@ -109,8 +111,7 @@ function renderRosterPdf(rows: ExportRow[], date: string): Promise<Buffer> {
         .fontSize(9)
         .fillColor('#3d4a3e')
         .text(`  ${guardian}${m.activities ? `  ·  Activities: ${m.activities}` : ''}`, {
-          indent: 6,
-          lineBreak: false
+          indent: 6
         })
       if (i < rows.length - 1) doc.moveDown(0.45)
       doc.fillColor('#212121')

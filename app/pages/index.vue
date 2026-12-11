@@ -65,6 +65,38 @@ async function signOut() {
   await auth.signOut()
   await navigateTo('/login')
 }
+
+// E01-REQ-13 — download the export through the guarded $fetch (auth plugin):
+// an expired session gets the 401 guard's redirect to /login instead of the
+// raw error page a plain <a> navigation would show. The endpoint's
+// Content-Disposition filename is kept via onResponse.
+const exporting = ref(false)
+async function downloadExport() {
+  if (exporting.value) return
+  exporting.value = true
+  try {
+    let filename = 'cyo-member-list.pdf'
+    const body = await $fetch<ArrayBuffer>('/api/members/export', {
+      responseType: 'arrayBuffer',
+      onResponse(ctx) {
+        const m = /filename="([^"]+)"/.exec(ctx.response.headers.get('content-disposition') ?? '')
+        if (m?.[1]) filename = m[1]
+      }
+    })
+    const url = URL.createObjectURL(new Blob([body], { type: 'application/pdf' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  } catch {
+    // The plugin's guard already navigated to /login on 401; nothing else to do.
+  } finally {
+    exporting.value = false
+  }
+}
 </script>
 
 <template>
@@ -124,9 +156,17 @@ async function signOut() {
         <div class="toolbar-actions">
           <button class="btn btn-primary" type="submit">Search</button>
           <button v-if="hasFilters" class="btn btn-plain" type="button" @click="clearFilters">Clear</button>
-          <!-- E01-REQ-13 — full active roster as PDF; a plain download link so
-               the browser handles the attachment (auth gate is on the API). -->
-          <a class="btn btn-plain" href="/api/members/export" download>Export PDF</a>
+          <!-- E01-REQ-13 — full active roster as PDF. The click runs through the
+               guarded $fetch (expired session → sign-in, not a raw 401 page);
+               href stays for no-JS browsers and mirrors the endpoint path. -->
+          <a
+            class="btn btn-plain"
+            href="/api/members/export"
+            download
+            :disabled="exporting"
+            @click.prevent="downloadExport"
+            >Export PDF</a
+          >
         </div>
       </form>
 
