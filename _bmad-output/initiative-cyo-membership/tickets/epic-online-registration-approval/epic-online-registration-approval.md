@@ -33,13 +33,13 @@ Rows this epic moves, verbatim from the initiative PRD's OKRs; stories settle at
 
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| KR-1.3 | Online submission to approved member | No online path | Under 1 min of secretary time per approval | Under 30s | Same, and the applicant is told the outcome | Time 5 submissions during E03 | — |
+| KR-1.3 | Online submission to approved member | No online path | Under 1 min of secretary time per approval | Under 30s | Same, and the applicant is told the outcome | Time 5 submissions during E03 | S1 |
 
 ### OKR-2 — The membership data is complete and trustworthy
 
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| KR-2.2 | Membership number integrity | No numbers held in one place | Zero reused or missing numbers (INV-3) | Same, number visible on every record | Same, gapless series | App check at any time | — |
+| KR-2.2 | Membership number integrity | No numbers held in one place | Zero reused or missing numbers (INV-3) | Same, number visible on every record | Same, gapless series | App check at any time | see Notes |
 
 ## Invariants
 
@@ -93,5 +93,6 @@ Rows this epic moves, verbatim from the initiative PRD's OKRs; stories settle at
 - Decision: 2026-12-11 refined without a `prd-epic` (same gate call as E02, user approved): the parent PRD settles UJ-2's flow, the A–H mirror, app-handled "For Official Use Only" fields, secretary-only visibility, and the no-notification v1 answer; requirements above derive from it plus the OQ-5 ruling.
 - Decision: 2026-12-11 (user) no `ux-epic` pass (E01/E02 pattern extended): the public form reuses `MemberForm.vue`'s field set; styling rides the deferred polish pass.
 - Decision: 2026-12-11 (user) Winston `arch-epic` pass in a fresh chat before story slicing — the public unauthenticated endpoint (the app's only INV-1 exception), the submission state machine (pending/approved/rejected), and the approval seam into E01's numbering.
-- Waits on epic-foundation-member-registry because: approval creates an active, numbered member through E01's registry.
+- Waits on epic-foundation-member-registry because: approval creates an active, numbered member through E01's registry (PRD Epic map, confirmed 2026-12-10).
 - Decision: 2026-12-11 (user) one-story slice approved: "A submission becomes a member" carries all 13 requirements with the KR-1.3 timing run as its human step; a separate rejected/pending-queue tail story was declined — it shares the approve route, queue page, and state machine with the vertical journey (one code lane, verified in one sitting).
+- Note (closed-loop OKR): `tickets.py trace` lists OKR-2 unmapped here because no E03 requirement carries its tag — KR-2.2's measure ("zero reused or missing numbers, app check at any time") ships as E01's number-series check; story 3.1 claims OKR-2 because approvals draw from that same series, proven by its next-number and no-burn DB checks.
