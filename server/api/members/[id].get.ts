@@ -37,12 +37,20 @@ export default defineEventHandler(async (event) => {
     [id]
   )
 
+  // INV-4 — if a confirmed digitization produced this member, expose its id so
+  // the detail page can link back to the original scan ("View scan").
+  const digRows = await sql.unsafe<{ id: number }[]>(
+    'SELECT id FROM digitizations WHERE member_id = $1 AND confirmed_at IS NOT NULL ORDER BY id LIMIT 1',
+    [id]
+  )
+
   const number = m.number as number
   return {
     ...m,
     deleted: m.deleted_at !== null && m.deleted_at !== undefined,
     displayNumber: formatMembershipNumber(number),
     missingContact: !(m.member_phone as string) && !(m.guardian_phone as string),
+    digitizationId: digRows.length > 0 ? digRows[0].id : null,
     activities: actRows.map((a) =>
       a.other_text ? { name: a.name, otherText: a.other_text } : { name: a.name, otherText: null }
     )

@@ -594,3 +594,16 @@ dl.field-pairs dd {
     margin: 4vh auto 0;
   }
 }
+
+/* ---------- Digitize (E02 story 1: the drive, digitized) ---------- */
+
+.scan-preview {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+

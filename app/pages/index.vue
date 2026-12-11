@@ -156,6 +156,8 @@ async function downloadExport() {
         <div class="toolbar-actions">
           <button class="btn btn-primary" type="submit">Search</button>
           <button v-if="hasFilters" class="btn btn-plain" type="button" @click="clearFilters">Clear</button>
+          <!-- E02 S1 — entry point for the paper-form drive. -->
+          <NuxtLink class="btn btn-plain" to="/digitize">Digitize form</NuxtLink>
           <!-- E01-REQ-13 — full active roster as PDF. The click runs through the
                guarded $fetch (expired session → sign-in, not a raw 401 page);
                href stays for no-JS browsers and mirrors the endpoint path. -->

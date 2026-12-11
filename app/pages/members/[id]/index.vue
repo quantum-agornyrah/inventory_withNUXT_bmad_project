@@ -34,6 +34,7 @@ interface MemberDetail {
   declaration_date: string | null
   created_at: string
   deleted: boolean
+  digitizationId: number | null
   activities: Array<{ name: string; otherText: string | null }>
 }
 
@@ -235,6 +236,21 @@ const fmtDateTime = (v: string | null | undefined): string =>
             <div><dt>Signature</dt><dd>{{ orDash(m.declared_by) }}</dd></div>
             <div><dt>Date</dt><dd>{{ orDash(fmtDate(m.declaration_date)) }}</dd></div>
           </dl>
+        </section>
+
+        <!-- INV-4 — the paper form this member was digitized from, if any. -->
+        <section v-if="m.digitizationId" class="card">
+          <h3 class="section-title">Original paper form</h3>
+          <p class="form-note" style="margin: 0 0 12px">
+            This member was created by digitizing a photographed paper form.
+          </p>
+          <a
+            class="btn btn-plain"
+            :href="`/api/digitizations/${m.digitizationId}/scan`"
+            target="_blank"
+            rel="noopener"
+            >View scan</a
+          >
         </section>
 
         <p class="form-note">
