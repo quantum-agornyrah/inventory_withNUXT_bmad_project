@@ -10,7 +10,7 @@ sources:
 companions:
   - _bmad-output/initiative-cyo-membership/prd-cyo-membership/prd-cyo-membership.md
 after: ["epic-foundation-member-registry"]
-refined: false
+refined: true
 risk: high
 ---
 
@@ -50,6 +50,26 @@ Counter-metric: correction rate on extracted fields — IF it exceeds 30%, THEN 
 - **INV-4 — Source of record:** The app shall keep the original scan or online submission linked to the member record it produced.
 - **INV-5 — Sensitive data stays internal:** IF member record data (including medical and guardian information) is requested, THEN the app shall serve it only to an authenticated secretary.
 
+## Requirements
+
+- **E02-REQ-01 — Scan upload:** WHEN a secretary uploads a photographed paper form, the app shall store the scan and start a pending digitization.
+- **E02-REQ-02 — Extraction proposals pre-fill:** WHEN extraction proposes field values for a scan, the app shall pre-fill the review form with the proposals.
+- **E02-REQ-03 — Unfilled fields stay blank:** IF no usable proposal exists for a field, THEN the app shall leave that field blank in review for manual entry.
+- **E02-REQ-04 — Review corrects every field:** WHEN a secretary reviews a pending digitization, the app shall let the secretary correct every registration-form field (sections A–H) before confirming.
+- **E02-REQ-05 — Confirm creates the member:** WHEN a secretary confirms a review, the app shall create an active member through E01's registry with the next number.
+- **E02-REQ-06 — Pending stays out:** IF a digitization is not confirmed, THEN the app shall keep it out of the member list, search, and export.
+- **E02-REQ-07 — Scan stays linked:** The app shall serve each digitized form's original scan, from the member record it produced, only to a signed-in secretary.
+- **E02-REQ-08 (OKR-2) — Digitized count:** The app shall report the count of confirmed digitizations for the drive batch.
+- **E02-REQ-09 (OKR-1) — Correction tracking:** WHEN a secretary confirms a review with changed fields, the app shall record which fields changed against the extraction proposals.
+- **E02-REQ-10 (OKR-1) — KR-1.2 timing:** WHEN E02's live check runs, the secretary shall record 5 real drive-form digitization timings against the KR-1.2 bands.
+
+## Story Coverage Matrix
+
+| Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
+| --- | --- | --- | --- | --- |
+| **S1** | A photographed form gets attached, entered, and confirmed into a numbered searchable member; the drive batch count grows | E02-REQ-01, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-10 | INV-1, INV-2, INV-3, INV-4, INV-5 | OKR-1, OKR-2 |
+| **S2** | Extraction reads the handwriting and pre-fills the review; changed fields are tracked against the 30% fallback rule | E02-REQ-02, E02-REQ-09 | INV-1, INV-2, INV-4, INV-5 | OKR-1 |
+
 ## Done when
 
 - KR-1.2 at Passable: one real photographed form becomes a confirmed, searchable record in under 5 minutes of secretary time, with the scan attached.
@@ -70,6 +90,11 @@ Counter-metric: correction rate on extracted fields — IF it exceeds 30%, THEN 
 - source — _bmad-output/initiative-cyo-membership/prd-cyo-membership/CYO-FORM.jpg, registration form sections A–H
 
 ## Notes
+
+- Decision: 2026-12-11 epic refined without a `prd-epic` (Sofia's gate call, user approved): the parent PRD settles UJ-1's flow, INV-2/INV-4 duties, the 15-form batch, the time bands, and the 30% correction-rate fallback; requirements above derive from it verbatim in scope.
+- Decision: 2026-12-11 (user) slice approved as two ordered stories — S1 "The drive, digitized" (scan attached + manual entry + confirm: the PRD's blank-entry fallback path, which alone reaches KR-2.1 Passable and KR-1.2 Passable without any OCR) then S2 "The form reads itself" (extraction pre-fill + correction tracking for the Good band). Order chosen so the 2-week digitization deadline never waits on handwriting recognition.
+- Decision: 2026-12-11 (user) OQ-2 (extraction approach/vendor) and the scan-storage contract are deferred to a fresh Winston (arch-epic) chat immediately before building S2 ("later"); S1 stays inside the app's own $0 stack (no third-party storage touching minors' data, PRD risk line).
+- Decision: 2026-12-11 no `ux-epic` pass (user pattern from E01, now extended): the review screen reuses E01's member-form layout; visual styling rides the post-features polish pass in deferred-work.md.
 
 - Open question: OQ-2 text-extraction approach or vendor for handwritten forms — owner: Winston, with the user — needed at inception.
 - Waits on epic-foundation-member-registry because: a confirmed form creates an active, numbered member through E01's registry.

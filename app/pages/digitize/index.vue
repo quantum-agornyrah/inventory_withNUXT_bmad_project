@@ -1,0 +1,164 @@
+<script setup lang="ts">
+/**
+ * E02-REQ-01 / E02-REQ-08 — digitize screen: photograph a paper form, the
+ * browser downscales it (Vercel caps request bodies at ~4.5 MB) and uploads
+ * it as a pending digitization, then opens the review screen. Below, the
+ * pending queue and the confirmed count (which grows by one per confirm).
+ */
+interface DigitizeStats {
+  pending: Array<{ id: number; created_at: string }>
+  confirmedCount: number
+}
+
+const { data: stats } = await useFetch<DigitizeStats>('/api/digitizations')
+
+const fileInput = ref<HTMLInputElement | null>(null)
+const busy = ref(false)
+const error = ref('')
+
+const ACCEPTED_MIMES = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_SIDE = 2000
+const JPEG_QUALITY = 0.8
+const MAX_SCAN_BYTES = 4 * 1024 * 1024
+
+function chooseFile() {
+  fileInput.value?.click()
+}
+
+async function onFilePicked(ev: Event) {
+  const input = ev.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // allow re-picking the same file after a failure
+  await upload(file)
+}
+
+/** Decode → resize to ≤ MAX_SIDE per side → re-encode JPEG q≈0.8. */
+async function downscaleToJpeg(file: File): Promise<Blob> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const fr = new FileReader()
+    fr.onload = () => resolve(fr.result as string)
+    fr.onerror = () => reject(new Error('read failed'))
+    fr.readAsDataURL(file)
+  })
+  const img = new Image()
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve()
+    img.onerror = () => reject(new Error('decode failed'))
+    img.src = dataUrl
+  })
+  let w = img.naturalWidth
+  let h = img.naturalHeight
+  const longest = Math.max(w, h)
+  if (longest > MAX_SIDE) {
+    const s = MAX_SIDE / longest
+    w = Math.max(1, Math.round(w * s))
+    h = Math.max(1, Math.round(h * s))
+  }
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('canvas unavailable')
+  ctx.drawImage(img, 0, 0, w, h)
+  return await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode failed'))), 'image/jpeg', JPEG_QUALITY)
+  })
+}
+
+async function upload(file?: File) {
+  if (!file || busy.value) return
+  error.value = ''
+  if (!ACCEPTED_MIMES.includes(file.type)) {
+    error.value = 'The photo must be a JPEG, PNG or WebP image.'
+    return
+  }
+  busy.value = true
+  try {
+    const blob = await downscaleToJpeg(file)
+    if (blob.size > MAX_SCAN_BYTES) {
+      error.value = 'The photo is still too large after resizing. Take it again from further away.'
+      busy.value = false
+      return
+    }
+    const fd = new FormData()
+    fd.append('scan', blob, 'form-photo.jpg')
+    const res = await $fetch<{ ok: boolean; id: number }>('/api/digitizations', {
+      method: 'POST',
+      body: fd
+    })
+    // E02-REQ-03 — straight to the review screen for this scan.
+    await navigateTo(`/digitize/${res.id}`)
+  } catch (e: unknown) {
+    busy.value = false
+    const err = e as { data?: { errors?: Record<string, string> } }
+    const first = err?.data?.errors ? Object.values(err.data.errors)[0] : undefined
+    error.value = first ?? 'Upload failed. Please try again.'
+  }
+}
+
+const fmtDateTime = (v: string): string => `${String(v).slice(0, 10)} ${String(v).slice(11, 16)}`
+</script>
+
+<template>
+  <div>
+    <header class="app-header">
+      <div class="header-inner">
+        <div>
+          <h1>Digitize paper forms</h1>
+          <p class="subtitle">St. John the Baptist Parish — Catholic Youth Organization, Akwaley, Kasoa</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="list-head">
+        <h2>Digitize form</h2>
+        <div class="detail-actions">
+          <span class="form-note" style="margin: 0">{{ stats?.confirmedCount ?? 0 }} digitized</span>
+          <NuxtLink class="btn" to="/">Back to members</NuxtLink>
+        </div>
+      </div>
+
+      <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+
+      <!-- E02-REQ-01 — upload a photographed form -->
+      <section class="card">
+        <h3 class="section-title">Upload a photographed form</h3>
+        <p class="form-note">
+          Take a photo of the paper form (or pick an existing picture). The photo is resized in your
+          browser and kept private to signed-in secretaries. Nothing is added to the member list until
+          you review it and press <strong>Confirm digitization</strong>.
+        </p>
+        <div class="form-actions" style="margin-top: 0">
+          <button class="btn btn-primary" type="button" :disabled="busy" @click="chooseFile">
+            {{ busy ? 'Uploading…' : 'Choose photo' }}
+          </button>
+        </div>
+        <input
+          ref="fileInput"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          style="display: none"
+          @change="onFilePicked"
+        />
+      </section>
+
+      <!-- Pending queue — these exist only here, never in the member list. -->
+      <section class="card">
+        <h3 class="section-title">Waiting for review</h3>
+        <p v-if="!stats || stats.pending.length === 0" class="form-note" style="margin: 0">
+          No uploads waiting. Digitized forms appear here until you review and confirm them.
+        </p>
+        <ul v-else class="member-list" style="margin-bottom: 0">
+          <li v-for="d in stats.pending" :key="d.id">
+            <NuxtLink :to="`/digitize/${d.id}`" class="member-row">
+              <span>Upload #{{ d.id }}</span>
+              <span class="member-name">Photo uploaded — fill the form</span>
+              <span class="member-section">{{ fmtDateTime(d.created_at) }}</span>
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</template>
