@@ -3,7 +3,7 @@ title: 'A secretary adds a member'
 type: feature
 ticket: '1'
 created: '2026-12-10'
-status: built
+status: done
 baseline_revision: 'c9c504f588ce96748c1fff2de54e43f1424245a5'
 route: full
 route_source: auto

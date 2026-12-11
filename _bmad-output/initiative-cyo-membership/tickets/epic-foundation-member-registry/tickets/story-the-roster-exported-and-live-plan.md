@@ -3,7 +3,7 @@ title: 'The roster, exported and live'
 type: feature
 ticket: '3'
 created: '2026-12-11'
-status: built
+status: done
 baseline_revision: 'fb77dfb2458cd72167886353e6c465e2d8f429f2'
 route: full
 route_source: auto
@@ -73,7 +73,7 @@ context: []
 - [x] `scripts/verify-s3.sh` — matrix rows as curl+psql checks: 200+`%PDF` magic+`Content-Disposition` filename; member/guardian names present in the PDF body (inflate streams with python3); empty-list export; 401 unauthenticated; `Secure` cookie via `X-Forwarded-Proto: https` login; `next` unchanged before/after exports; deleted members absent
 - [x] `.github/workflows/nightly-backup.yml` — cron daily; `pg_dump "$NEON_DATABASE_URL"` in a postgres:17-alpine job; `actions/upload-artifact` with 90-day retention; document the required repo secret — the OQ-3 mitigation
 - [x] `docs/DEPLOYMENT.md` — runbook: create Neon DB → `DATABASE_URL=<direct> npm run db:migrate && npm run db:seed` (fresh DB = demo data stays on the laptop, epic hygiene item satisfied); import repo to Vercel, set the 5 env vars (list them), deploy; smoke checks; restore procedure (`psql` against a downloaded dump); note KR-1.1 timings + KR-2.2 record lines go into the ticket's Notes
-- [ ] Deploy (human-in-the-loop, steps in `docs/DEPLOYMENT.md`): user creates Neon + Vercel accounts and pastes values into dashboards/`.env` only; then deployed-site checks: sign-in both secretaries, export opens with real PDF, INV-1 negative test, `/api/numbers/check` gapless, 5 timed lookups from a phone recorded
+- [x] Deploy (human-in-the-loop, steps in `docs/DEPLOYMENT.md`): user creates Neon + Vercel accounts and pastes values into dashboards/`.env` only; then deployed-site checks: sign-in both secretaries, export opens with real PDF, INV-1 negative test, `/api/numbers/check` gapless, 5 timed lookups from a phone recorded — DONE 2026-12-11: live at https://cyo-membership.vercel.app; all checks passed by the secretary + external probes; KR-1.1 timings 4s/6s/3s/5s/7s (all < 10s Good band); KR-2.2 statement recorded in the ticket Notes.
 
 **Acceptance Criteria:**
 - E01-REQ-13: WHEN a secretary requests an export, the system shall produce a PDF of the full member list with contact details (member phone or guardian phone visible).
