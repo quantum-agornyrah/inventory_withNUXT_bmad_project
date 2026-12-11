@@ -35,12 +35,25 @@ build and Vercel swaps the preset itself.
      only (`scripts/migrate.mjs` / `scripts/seed.mjs` open few, long
      connections that PgBouncer transaction mode dislikes).
 3. In the **local** `.env`, keep `DATABASE_URL` pointed at local Postgres for
-   development. For the one-off production setup run, pass the direct URL
-   inline (do not overwrite the local value in `.env`):
+   development. Do **not** try to override it inline
+   (`DATABASE_URL='<Neon url>' npm run db:migrate`) — `scripts/lib/env.mjs`
+   overlays the project `.env` file on top of the process environment, so an
+   inline value is silently ignored and the migration lands on your local
+   database. For the one-off production setup, run the scripts from a scratch
+   directory that has its own `.env` (the scripts read the `.env` of the
+   **current directory**; the migration SQL path is resolved from the script
+   file, so the working directory is safe):
 
    ```bash
-   DATABASE_URL='<Neon DIRECT url>' npm run db:migrate
-   DATABASE_URL='<Neon DIRECT url>' npm run db:seed
+   mkdir -p /tmp/cyo-prod-setup && cd /tmp/cyo-prod-setup
+   # create .env here with ONLY these lines:
+   #   DATABASE_URL=<Neon DIRECT url>
+   #   SECRETARY_1_NAME=...   SECRETARY_1_PASSWORD=...
+   #   SECRETARY_2_NAME=...   SECRETARY_2_PASSWORD=...
+   node '<repo>/scripts/migrate.mjs'
+   node '<repo>/scripts/seed.mjs'
+   cd -
+   shred -u /tmp/cyo-prod-setup/.env   # or: rm -P is not portable — plain rm is fine
    ```
 
    A fresh Neon database is migrated **empty** — the six laptop demo members
