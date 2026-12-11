@@ -67,8 +67,12 @@ const props = withDefaults(
     initial?: Record<string, string | string[]> | null
     /** Label of the submit button; defaults to the add-form wording. */
     submitLabel?: string
+    /** Public /join (E03-REQ-02): skip the section radios and their check — the secretary assigns it. */
+    hideSection?: boolean
+    /** Where Cancel links; the public page must not link back into the app. */
+    cancelTo?: string
   }>(),
-  { initial: null, submitLabel: 'Save member' }
+  { initial: null, submitLabel: 'Save member', hideSection: false, cancelTo: '/' }
 )
 
 const emptyForm = (): FormState => ({
@@ -185,7 +189,7 @@ function buildPayload(): Record<string, unknown> {
 function submit() {
   const e: Record<string, string> = {}
   if (!form.full_name.trim()) e.full_name = 'Full name is required.'
-  if (!form.section) e.section = 'Choose a section.'
+  if (!props.hideSection && !form.section) e.section = 'Choose a section.'
   if (form.age.trim() !== '' && (!Number.isInteger(Number(form.age)) || Number(form.age) <= 0)) {
     e.age = 'Age must be a whole number.'
   }
@@ -219,7 +223,9 @@ defineExpose({
 
 <template>
   <form class="member-form" @submit.prevent="submit">
-    <p class="form-note">
+    <!-- Registry wording, secretaries only: the public form (hide-section)
+         must not hint at form numbers. -->
+    <p v-if="!hideSection" class="form-note">
       Form No. and Date of registration are assigned automatically when the form is saved.
     </p>
 
@@ -266,7 +272,9 @@ defineExpose({
           </div>
           <span v-if="errors.gender" class="hint field-error" style="color: var(--error)">{{ errors.gender }}</span>
         </div>
-        <div class="field field-full">
+        <!-- E03-REQ-02: not shown on the public /join form (hide-section) —
+             a secretary assigns the section when they approve the submission. -->
+        <div v-if="!hideSection" class="field field-full">
           <label>Section *</label>
           <div class="radio-row">
             <label v-for="s in SECTIONS" :key="s">
@@ -455,7 +463,11 @@ defineExpose({
       <button class="btn btn-primary" type="submit" :disabled="busy">
         {{ busy ? 'Saving…' : submitLabel }}
       </button>
-      <NuxtLink class="btn" style="background: #fff; border-color: var(--line); color: var(--ink)" to="/">
+      <NuxtLink
+        class="btn"
+        style="background: #fff; border-color: var(--line); color: var(--ink)"
+        :to="cancelTo"
+      >
         Cancel
       </NuxtLink>
     </div>

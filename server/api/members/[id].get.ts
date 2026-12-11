@@ -44,6 +44,13 @@ export default defineEventHandler(async (event) => {
     [id]
   )
 
+  // E03-REQ-11 / INV-4 — sibling link-back: the online submission that an
+  // approval produced this member from ("View submission").
+  const subRows = await sql.unsafe<{ id: number }[]>(
+    'SELECT id FROM submissions WHERE member_id = $1 ORDER BY id LIMIT 1',
+    [id]
+  )
+
   const number = m.number as number
   return {
     ...m,
@@ -51,6 +58,7 @@ export default defineEventHandler(async (event) => {
     displayNumber: formatMembershipNumber(number),
     missingContact: !(m.member_phone as string) && !(m.guardian_phone as string),
     digitizationId: digRows.length > 0 ? digRows[0].id : null,
+    submissionId: subRows.length > 0 ? subRows[0].id : null,
     activities: actRows.map((a) =>
       a.other_text ? { name: a.name, otherText: a.other_text } : { name: a.name, otherText: null }
     )

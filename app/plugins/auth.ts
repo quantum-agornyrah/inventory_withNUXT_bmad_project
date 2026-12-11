@@ -14,7 +14,10 @@ export default defineNuxtPlugin(async () => {
   const auth = useAuthStore()
   const route = useRoute()
 
-  if (route.path !== '/login') {
+  // INV-1 / AD-5 — the app's ONLY public pages, in exactly one place: the
+  // secretary sign-in and the public registration form. Every other page
+  // needs a valid session.
+  if (!['/login', '/join'].includes(route.path)) {
     await auth.fetchMe()
     if (!auth.user) {
       await navigateTo('/login')
