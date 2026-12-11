@@ -28,3 +28,4 @@ hitl = false
 risk = "high"
 unknown = "OQ-2: which extraction approach or vendor, given scans of minors' data must not reach third-party services (PRD risk line)? Winston chat before build — the scan-storage contract may move with it."
 refine = true
+notes = ["2.1 landed (commit f9612dc): scans are bytea in Neon with a pre-confirmed row in digitizations (form_data jsonb written only at confirm — 2.2's pre-fill owns draft persistence); confirm runs through createMemberInTx in server/utils/registry.ts; pre-2.2 Winston chat may re-home the scan-storage contract, then extraction pre-fills digitize/[id].vue's MemberForm and E02-REQ-09 correction tracking records changes vs proposals."]
